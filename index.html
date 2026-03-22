@@ -54,469 +54,79 @@
 }
 body {
   background: var(--gray-100);
-  padding: 0;
-  margin: 0;
+  padding: 12px;
   min-width: 320px;
   max-width: 100vw;
   line-height: 1.5;
   -webkit-tap-highlight-color: transparent; /* 去除移动端点击高亮 */
-  overflow-x: hidden;
 }
 .container {
   width: 100%; /* 铺满移动端宽度 */
-  margin: 0;
+  margin: 0 auto 12px;
   background: var(--white);
-  border-radius: 0;
-  padding: 12px;
-  box-shadow: none;
-  min-height: 100vh;
+  border-radius: var(--radius-lg);
+  padding: 16px 12px;
+  box-shadow: var(--shadow-sm);
+}
+
+.calendar-container {
+  margin-bottom: 12px;
+  position: relative;
+}
+
+.schedule-container {
+  margin-bottom: 12px;
 }
 
 /* 头部样式（优化交互与视觉） */
 .header {
   text-align: center;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--gray-200);
 }
-.header h1 {
-  font-size: 20px;
-  color: var(--gray-800);
-  margin-bottom: 10px;
-  font-weight: 600;
-}
-.sync-status {
-  font-size: 12px;
-  color: var(--gray-600);
-  margin-bottom: 10px;
+
+
+/* 年月选择器容器 */
+.year-month-selector {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-}
-.sync-status::before {
-  content: "✓";
-  color: var(--success);
-  font-size: 14px;
-}
-
-/* 日期导航栏 */
-.date-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-bottom: 16px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--gray-200);
-}
-
-/* 年月导航 */
-.year-month-nav {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  justify-content: flex-start;
+  margin-bottom: 12px;
+  gap: 12px;
 }
 
 /* 导航按钮 */
 .nav-btn {
-  width: 30px;
-  height: 30px;
-  border: none;
-  border-radius: var(--radius-full);
-  background: var(--gray-100);
-  color: var(--gray-800);
+  padding: 6px 10px;
   font-size: 16px;
-  font-weight: 600;
+  background: var(--gray-100);
+  border: none;
+  border-radius: var(--radius-md);
   cursor: pointer;
   transition: var(--transition);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  color: var(--gray-800);
+  line-height: 1;
 }
+
 .nav-btn:hover, .nav-btn:active {
   background: var(--primary-light);
   color: var(--white);
   transform: scale(0.95);
 }
 
-/* 年月选择器 */
-.year-month-selector {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  background: var(--gray-50);
-  border: 1px solid var(--gray-200);
-  border-radius: var(--radius-md);
-  padding: 4px 8px;
-}
-
-/* 年份选择器 */
-.year-selector {
-  position: relative;
-  display: inline-block;
-}
-.year-display {
-  font-size: 15px;
+/* 年月显示 */
+.year-month-display {
+  font-size: 16px;
   font-weight: 600;
   color: var(--primary);
-  min-width: 60px;
+  min-width: 100px;
   text-align: center;
-  padding: 4px 8px;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition: var(--transition);
-}
-.year-display:hover {
-  background: var(--gray-100);
 }
 
-/* 年月分隔符 */
-.year-month-separator {
-  font-size: 14px;
-  color: var(--gray-600);
-  font-weight: 500;
-}
 
-/* 月份选择器 */
-.month-selector {
-  position: relative;
-  display: inline-block;
-}
-.month-display {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--primary);
-  min-width: 40px;
-  text-align: center;
-  padding: 4px 8px;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition: var(--transition);
-}
-.month-display:hover {
-  background: var(--gray-100);
-}
 
-/* 年份下拉菜单 */
-.year-dropdown {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  width: 100%;
-  max-height: 200px;
-  overflow-y: auto;
-  background: var(--white);
-  border: 1px solid var(--gray-200);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
-  z-index: 100;
-  display: none;
-  animation: slideDown 0.2s ease;
-}
-.year-dropdown.show {
-  display: block;
-}
-.year-dropdown option {
-  padding: 8px 12px;
-  font-size: 12px;
-  cursor: pointer;
-}
-.year-dropdown option:hover {
-  background: var(--gray-100);
-}
 
-/* 月份下拉菜单 */
-.month-dropdown {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  width: 100%;
-  max-height: 200px;
-  overflow-y: auto;
-  background: var(--white);
-  border: 1px solid var(--gray-200);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
-  z-index: 100;
-  display: none;
-  animation: slideDown 0.2s ease;
-}
-.month-dropdown.show {
-  display: block;
-}
-.month-dropdown option {
-  padding: 8px 12px;
-  font-size: 12px;
-  cursor: pointer;
-}
-.month-dropdown option:hover {
-  background: var(--gray-100);
-}
-
-/* 回到今日按钮 */
-.today-btn {
-  width: 30px;
-  height: 30px;
-  font-size: 14px;
-  font-weight: 600;
-  background: var(--success);
-  color: var(--white);
-  border: none;
-  border-radius: var(--radius-full);
-  cursor: pointer;
-  transition: var(--transition);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.today-btn:hover, .today-btn:active {
-  background: var(--success-light);
-  transform: scale(0.95);
-}
-
-/* 月份标签容器 */
-.month-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  transition: var(--transition);
-}
-
-/* 月份标签（优化选中态与点击反馈） */
-.month-tab {
-  flex: 1;
-  min-width: 40px;
-  padding: 8px 0;
-  border-radius: var(--radius-md);
-  background: var(--gray-100);
-  font-size: 12px;
-  text-align: center;
-  cursor: pointer;
-  border: none;
-  transition: var(--transition);
-  color: var(--gray-800);
-  position: relative;
-  overflow: hidden;
-}
-.month-tab.active {
-  background: var(--primary);
-  color: var(--white);
-  font-weight: 500;
-  box-shadow: var(--shadow-sm);
-  transform: translateY(-1px);
-}
-.month-tab:hover:not(.active) {
-  background: var(--gray-200);
-  transform: translateY(-1px);
-}
-.month-tab:active {
-  transform: scale(0.95) translateY(0);
-}
-
-/* 动画效果 */
-@keyframes slideDown {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-/* 响应式设计 */
-@media (max-width: 480px) {
-  /* 通用移动端样式 */
-  .container {
-    padding: 8px;
-  }
-  
-  /* 日期导航 */
-  .year-month-nav {
-    gap: 6px;
-  }
-  
-  .nav-btn {
-    width: 28px;
-    height: 28px;
-    font-size: 14px;
-  }
-  
-  .year-month-selector {
-    padding: 3px 6px;
-  }
-  
-  .year-display {
-    font-size: 14px;
-    min-width: 50px;
-    padding: 3px 6px;
-  }
-  
-  .month-display {
-    font-size: 14px;
-    min-width: 35px;
-    padding: 3px 6px;
-  }
-  
-  .year-month-separator {
-    font-size: 12px;
-  }
-  
-  .today-btn {
-    width: 28px;
-    height: 28px;
-    font-size: 13px;
-  }
-  
-  /* 日历 */
-  .calendar {
-    grid-template-rows: repeat(auto-fill, minmax(55px, auto));
-    gap: 1px;
-  }
-  
-  .calendar-day {
-    min-height: 55px;
-    padding: 3px 1px;
-  }
-  
-  .day-content {
-    height: 32px;
-    padding: 1px 0;
-  }
-  
-  .calendar-day .day-number {
-    font-size: 12px;
-    min-height: 14px;
-  }
-  
-  .lunar-holiday-text {
-    font-size: 7px;
-    min-height: 9px;
-  }
-  
-  .solar-term {
-    font-size: 6px;
-    min-height: 7px;
-  }
-  
-  .tag-container {
-    max-height: 20px;
-  }
-  
-  .tag {
-    font-size: 8px;
-    padding: 1px 2px;
-  }
-  
-  /* 档期表格 */
-  .schedule-table {
-    font-size: 10px;
-  }
-  
-  .schedule-table th, .schedule-table td {
-    padding: 6px 4px;
-  }
-}
-
-@media (max-width: 320px) {
-  /* 小屏幕设备 */
-  .calendar {
-    grid-template-rows: repeat(auto-fill, minmax(50px, auto));
-  }
-  
-  .calendar-day {
-    min-height: 50px;
-  }
-  
-  .day-content {
-    height: 30px;
-  }
-  
-  .calendar-day .day-number {
-    font-size: 11px;
-  }
-  
-  .lunar-holiday-text {
-    font-size: 6px;
-  }
-  
-  .solar-term {
-    font-size: 5px;
-  }
-}
-
-/* 导出导入按钮（优化视觉层级） */
-.import-export {
-  text-align: center;
-  margin-bottom: 12px;
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-}
-.import-export button {
-  padding: 7px 14px;
-  font-size: 12px;
-  background: var(--primary);
-  color: var(--white);
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  border: none;
-  transition: var(--transition);
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-.import-export button:hover {
-  background: var(--primary-light);
-}
-.import-export button:active {
-  background: var(--primary-dark);
-}
-
-/* 月份标签（优化选中态与点击反馈） */
-.month-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between; /* 均匀分布铺满 */
-  gap: 6px;
-  margin-bottom: 16px;
-}
-.month-tab {
-  flex: 1; /* 自动拉伸铺满 */
-  min-width: 40px;
-  padding: 8px 0;
-  border-radius: var(--radius-md);
-  background: var(--gray-100);
-  font-size: 12px;
-  text-align: center;
-  cursor: pointer;
-  border: none; /* 去掉边框，无格子感 */
-  transition: var(--transition);
-  color: var(--gray-800);
-}
-.month-tab.active {
-  background: var(--primary);
-  color: var(--white);
-  font-weight: 500;
-  box-shadow: var(--shadow-sm);
-}
-.month-tab:hover:not(.active) {
-  background: var(--gray-200);
-}
-.month-tab:active {
-  transform: scale(0.95);
-}
 
 /* 日历表头（优化视觉） */
 .calendar-header {
@@ -549,11 +159,10 @@ body {
 .calendar {
   display: grid;
   grid-template-columns: repeat(7, 1fr); /* 7列均分，固定宽度 */
-  grid-template-rows: repeat(auto-fill, minmax(80px, auto)); /* 增加最小行高，容纳更多标签 */
+  grid-template-rows: repeat(auto-fill, 80px); /* 固定行高，关键！ */
   gap: 2px; /* 极小间距，不影响对齐 */
-  margin-bottom: 16px;
+  margin-bottom: 20px;
   width: 100%; /* 强制铺满容器 */
-  max-width: 100%;
 }
 .calendar-day {
   background: transparent; /* 默认透明背景 */
@@ -569,8 +178,8 @@ body {
   flex-direction: column;
   align-items: center; /* 所有内容居中 */
   justify-content: flex-start;
-  overflow: visible; /* 允许标签溢出显示 */
-  min-height: 80px; /* 增加最小高度，容纳更多标签 */
+  overflow: hidden; /* 防止内容溢出导致位移 */
+  min-height: 80px; /* 最小高度保证一致性 */
 }
 /* 节假日背景 */
 .calendar-day.holiday {
@@ -586,14 +195,20 @@ body {
   cursor: default;
 }
 /* 今日高亮 */
-.calendar-day.today .day-number {
-  border: 3px solid var(--primary);
-  box-shadow: 0 0 0 1px rgba(64, 158, 255, 0.3);
-  z-index: 10;
+.calendar-day.today {
   position: relative;
-  border-radius: var(--radius-md);
-  padding: 2px 6px;
-  display: inline-block;
+}
+
+.calendar-day.today .day-number {
+  background: var(--primary);
+  color: var(--white);
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
 }
 /* 角标样式（休/班）- 绝对定位不占空间 */
 .corner-tag {
@@ -627,20 +242,20 @@ body {
   width: 100%;
   padding: 2px 0;
   margin-top: 2px; /* 给角标留空间 */
-  height: 36px; /* 固定高度，关键！ */
+  height: 40px; /* 固定高度，关键！ */
   justify-content: flex-start; /* 从顶部开始布局 */
   flex-shrink: 0; /* 防止被压缩 */
   text-align: center; /* 文本居中 */
-  line-height: 1.1; /* 统一行高 */
+  line-height: 1.2; /* 统一行高 */
 }
 /* 日期数字样式（居中+周末标红） */
 .calendar-day .day-number {
   font-weight: 600;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--gray-800);
   margin-bottom: 2px;
-  line-height: 1.1;
-  min-height: 16px; /* 固定高度，确保数字不会影响布局 */
+  line-height: 1.2;
+  min-height: 18px; /* 固定高度，确保数字不会影响布局 */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -651,9 +266,9 @@ body {
 }
 /* 农历/节假日共用样式（居中） */
 .lunar-holiday-text {
-  font-size: 8px;
-  line-height: 1.1;
-  min-height: 10px; /* 固定高度，确保文字不会影响布局 */
+  font-size: 9px;
+  line-height: 1.2;
+  min-height: 12px; /* 固定高度，确保文字不会影响布局 */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -673,11 +288,11 @@ body {
 }
 /* 节气样式（单独显示） */
 .solar-term {
-  font-size: 7px;
+  font-size: 8px;
   color: var(--primary);
-  line-height: 1.1;
+  line-height: 1.2;
   margin-top: 1px;
-  min-height: 8px; /* 固定高度，确保节气不会影响布局 */
+  min-height: 10px; /* 固定高度，确保节气不会影响布局 */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -706,15 +321,13 @@ body {
   flex-direction: column;
   align-items: center;
   z-index: 0; /* 保证在日期下方 */
-  max-height: 40px; /* 增加最大高度，容纳更多标签 */
-  overflow: visible; /* 允许标签溢出显示 */
-  flex-wrap: wrap;
-  gap: 1px;
+  max-height: 30px; /* 限制最大高度，防止溢出 */
+  overflow: hidden; /* 超出部分隐藏，不影响布局 */
 }
 /* 档期标签（优化视觉+交互） */
 .tag {
-  font-size: 8px;
-  padding: 1px 3px;
+  font-size: 10px;
+  padding: 2px 4px;
   border-radius: var(--radius-sm);
   margin-bottom: 1px;
   color: var(--white) !important;
@@ -724,11 +337,10 @@ body {
   display: block;
   border: none; /* 去掉标签边框 */
   box-shadow: none; /* 去掉阴影，无格子感 */
-  width: 90%; /* 固定宽度 */
+  width: 95%; /* 固定宽度 */
   text-align: center; /* 标签文字居中 */
-  line-height: 1.1; /* 固定行高 */
+  line-height: 1.2; /* 固定行高 */
   transition: var(--transition);
-  flex-shrink: 0;
 }
 .tag:hover {
   filter: brightness(1.1);
@@ -893,17 +505,17 @@ body {
 }
 .schedule-list h2 {
   font-size: 16px;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
   color: var(--gray-800);
   font-weight: 600;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 .schedule-list h2::before {
   content: "";
-  width: 4px;
-  height: 16px;
+  width: 3px;
+  height: 18px;
   background: var(--primary);
   border-radius: var(--radius-sm);
 }
@@ -940,9 +552,25 @@ body {
 /* 空数据提示优化 */
 .empty-table {
   text-align: center;
-  padding: 20px;
+  padding: 40px 20px;
   color: var(--gray-600);
+  font-size: 14px;
+}
+
+.empty-table::before {
+  content: "📅";
+  font-size: 48px;
+  display: block;
+  margin-bottom: 16px;
+  opacity: 0.5;
+}
+
+.empty-table::after {
+  content: "请点击日期添加新的档期。";
+  display: block;
+  margin-top: 8px;
   font-size: 12px;
+  color: var(--gray-500);
 }
 
 /* 移动端小屏幕适配（保持固定尺寸） */
@@ -995,36 +623,263 @@ body {
   from { opacity: 0; }
   to { opacity: 1; }
 }
+
+/* 回到今日按钮样式 */
+.back-to-today {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  z-index: 10;
+  cursor: pointer;
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  pointer-events: none;
+}
+
+.back-to-today.visible {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+.today-circle {
+  width: 36px;
+  height: 36px;
+  background: var(--primary);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--white);
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(64, 158, 255, 0.3);
+  transition: var(--transition);
+}
+
+.back-to-today:hover .today-circle {
+  background: var(--primary-dark);
+  transform: scale(1.05);
+}
+
+.back-to-today:active .today-circle {
+  transform: scale(0.95);
+}
+
+/* 隐藏滚动条但保持内容可滚动 */
+/* 针对整个页面 */
+html, body {
+  overflow: auto;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none; /* Chrome, Safari and Opera */
+}
+
+/* 针对表格容器 */
+.schedule-table-wrap {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
+.schedule-table-wrap::-webkit-scrollbar {
+  display: none; /* Chrome, Safari and Opera */
+}
+
+/* 年月选择弹窗样式 */
+.year-month-modal-content {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  max-height: 80vh;
+  border-radius: 20px 20px 0 0;
+  padding: 0;
+  animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideDown {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+
+.year-month-picker {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.picker-header {
+  text-align: center;
+  padding: 16px;
+  border-bottom: 1px solid var(--gray-200);
+}
+
+.picker-header h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--gray-800);
+  margin: 0;
+}
+
+.picker-body {
+  flex: 1;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px 20px 0 0;
+  background: var(--white);
+  position: relative;
+}
+
+.picker-buttons {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  justify-content: space-between;
+  z-index: 3;
+}
+
+.picker-columns {
+  display: flex;
+  gap: 32px;
+  align-items: center;
+  margin-top: 20px;
+}
+
+.picker-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.picker-wheel {
+  position: relative;
+  width: 120px;
+  height: 260px;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.picker-wheel-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 1) 0%,
+    rgba(255, 255, 255, 0) 20%,
+    rgba(255, 255, 255, 0) 80%,
+    rgba(255, 255, 255, 1) 100%
+  );
+  z-index: 2;
+  pointer-events: none;
+}
+
+.picker-wheel-content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  transition: transform 0.3s ease-out;
+}
+
+.picker-item {
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: var(--gray-600);
+  transition: all 0.2s ease;
+}
+
+.picker-item.active {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--gray-900);
+  transform: scale(1);
+}
+
+.picker-selected-indicator {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 52px;
+  margin-top: -26px;
+  background: var(--primary-light);
+  opacity: 0.1;
+  border-radius: 12px;
+  z-index: 1;
+}
+
+.picker-btn {
+  height: 36px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 500;
+  transition: var(--transition);
+  cursor: pointer;
+}
+
+.picker-btn-cancel {
+  background: var(--gray-100);
+  color: var(--gray-600);
+}
+
+.picker-btn-cancel:hover {
+  background: var(--gray-200);
+}
+
+.picker-btn-confirm {
+  background: var(--primary);
+  color: var(--white);
+}
+
+.picker-btn-confirm:hover {
+  background: var(--primary-dark);
+}
 </style>
 </head>
 <body>
-<div class="container">
+<!-- 年月选择器和日历内容区域 -->
+<div class="container calendar-container">
   <div class="header">
-    <div id="syncStatus" class="sync-status">已加载本地数据</div>
-    <!-- 日期导航栏 -->
-    <div class="date-nav">
-      <!-- 年月导航 -->
-      <div class="year-month-nav">
-        <button id="prev-btn" class="nav-btn">‹</button>
-        <div class="year-month-selector">
-          <div class="year-selector">
-            <span class="year-display" id="year-display">2026</span>
-            <select id="year-dropdown" class="year-dropdown">
-              <!-- 动态生成年份选项 -->
-            </select>
-          </div>
-          <span class="year-month-separator">年</span>
-          <div class="month-selector">
-            <span class="month-display" id="month-display">3</span>
-            <select id="month-dropdown" class="month-dropdown">
-              <!-- 动态生成月份选项 -->
-            </select>
-          </div>
-          <span class="year-month-separator">月</span>
-        </div>
-        <button id="next-btn" class="nav-btn">›</button>
-        <button id="today-btn" class="today-btn">今</button>
-      </div>
+    <!-- 年月选择器 -->
+    <div class="year-month-selector" id="year-month-selector">
+      <button id="prev-btn" class="nav-btn">‹</button>
+      <span class="year-month-display" id="year-month-display">2026年 3月</span>
+      <button id="next-btn" class="nav-btn">›</button>
     </div>
   </div>
 
@@ -1034,7 +889,15 @@ body {
   </div>
   <!-- 日历格子容器（固定尺寸+无位移） -->
   <div class="calendar" id="calendar"></div>
+  
+  <!-- 回到今日按钮 -->
+  <div class="back-to-today" id="back-to-today">
+    <div class="today-circle">今</div>
+  </div>
+</div>
 
+<!-- 档期明细区域 -->
+<div class="container schedule-container">
   <!-- 档期明细表格 -->
   <div class="schedule-list">
     <h2>档期明细</h2>
@@ -1111,6 +974,36 @@ body {
   </div>
 </div>
 
+<!-- 年月选择弹窗 -->
+<div class="modal" id="year-month-modal">
+  <div class="modal-content year-month-modal-content">
+    <div class="year-month-picker">
+      <div class="picker-body">
+        <div class="picker-buttons">
+          <button type="button" id="picker-cancel" class="picker-btn picker-btn-cancel">取消</button>
+          <button type="button" id="picker-confirm" class="picker-btn picker-btn-confirm">确定</button>
+        </div>
+        <div class="picker-columns">
+          <div class="picker-column">
+            <div class="picker-wheel" id="year-wheel">
+              <div class="picker-wheel-mask"></div>
+              <div class="picker-wheel-content" id="year-wheel-content"></div>
+              <div class="picker-selected-indicator"></div>
+            </div>
+          </div>
+          <div class="picker-column">
+            <div class="picker-wheel" id="month-wheel">
+              <div class="picker-wheel-mask"></div>
+              <div class="picker-wheel-content" id="month-wheel-content"></div>
+              <div class="picker-selected-indicator"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- 加载提示 -->
 <div class="loading" id="loading">处理中...</div>
 
@@ -1133,6 +1026,16 @@ let currentYear = now.getFullYear();
 let currentMonth = now.getMonth();
 let schedules = JSON.parse(localStorage.getItem('schedules')) || {};
 const today = `${now.getFullYear()}-${formatDate(now.getMonth() + 1)}-${formatDate(now.getDate())}`; // 今日日期标识
+
+// 年月选择弹窗相关变量
+let tempYear = currentYear;
+let tempMonth = currentMonth;
+let isYearWheelScrolling = false;
+let isMonthWheelScrolling = false;
+let yearWheelStartY = 0;
+let monthWheelStartY = 0;
+let yearWheelStartTransform = 0;
+let monthWheelStartTransform = 0;
 
 // 拍摄类型样式映射
 const typeClass = {
@@ -1432,9 +1335,8 @@ function formatDate(num) {
 // 初始化函数
 function init() {
   generateTimeOptions();    // 生成时间选择器选项
-  new DateNavigator();      // 初始化日期导航器
+  initYearMonthSelector();  // 初始化年月选择器
   renderAll();              // 渲染日历和表格
-  initSwipeGesture();       // 初始化滑动手势
   // 绑定表单提交事件
   document.getElementById('schedule-form').addEventListener('submit', saveSchedule);
   // 点击遮罩关闭弹窗
@@ -1443,272 +1345,74 @@ function init() {
       closeModal();
     }
   });
-  // 加载成功后隐藏同步状态
-  setTimeout(() => {
-    document.getElementById('syncStatus').style.display = 'none';
-  }, 1000);
+  
+  // 绑定年月选择弹窗事件
+  document.getElementById('picker-cancel').addEventListener('click', closeYearMonthModal);
+  document.getElementById('picker-confirm').addEventListener('click', confirmYearMonth);
+  // 点击遮罩关闭年月选择弹窗
+  document.getElementById('year-month-modal').addEventListener('click', (e) => {
+    if (e.target === document.getElementById('year-month-modal')) {
+      closeYearMonthModal();
+    }
+  });
 }
 
-// 日期导航组件
-class DateNavigator {
-  constructor() {
-    this.initElements();
-    this.initYearDropdown();
-    this.initMonthDropdown();
-    this.bindEvents();
-    this.updateYearDisplay();
-    this.updateMonthDisplay();
-    // 初始化时检查回到今日按钮的可见性
-    this.checkTodayButtonVisibility();
+// 年月选择器逻辑
+function updateYearMonthDisplay() {
+  document.getElementById('year-month-display').textContent = `${currentYear}年 ${currentMonth + 1}月`;
+  
+  // 控制回到今日按钮的显示：只在非本月时显示
+  const now = new Date();
+  const realYear = now.getFullYear();
+  const realMonth = now.getMonth();
+  const backToTodayBtn = document.getElementById('back-to-today');
+  
+  if (currentYear !== realYear || currentMonth !== realMonth) {
+    backToTodayBtn.classList.add('visible');
+  } else {
+    backToTodayBtn.classList.remove('visible');
   }
+}
 
-  initElements() {
-    this.prevBtn = document.getElementById('prev-btn');
-    this.nextBtn = document.getElementById('next-btn');
-    this.todayBtn = document.getElementById('today-btn');
-    this.yearDisplay = document.getElementById('year-display');
-    this.yearDropdown = document.getElementById('year-dropdown');
-    this.monthDisplay = document.getElementById('month-display');
-    this.monthDropdown = document.getElementById('month-dropdown');
-  }
-
-  initYearDropdown() {
-    // 生成2020-2030年的选项
-    this.yearDropdown.innerHTML = '';
-    for (let year = 2020; year <= 2030; year++) {
-      const option = document.createElement('option');
-      option.value = year;
-      option.textContent = year;
-      if (year === currentYear) {
-        option.selected = true;
-      }
-      this.yearDropdown.appendChild(option);
-    }
-
-    // 年份选择事件
-    this.yearDropdown.addEventListener('change', (e) => {
-      currentYear = parseInt(e.target.value);
-      this.updateYearDisplay();
-      this.yearDropdown.classList.remove('show');
-      renderAll();
-    });
-  }
-
-  initMonthDropdown() {
-    // 生成1-12月的选项
-    this.monthDropdown.innerHTML = '';
-    for (let month = 1; month <= 12; month++) {
-      const option = document.createElement('option');
-      option.value = month - 1; // 存储0-11的索引
-      option.textContent = month;
-      if (month - 1 === currentMonth) {
-        option.selected = true;
-      }
-      this.monthDropdown.appendChild(option);
-    }
-
-    // 月份选择事件
-    this.monthDropdown.addEventListener('change', (e) => {
-      currentMonth = parseInt(e.target.value);
-      this.updateMonthDisplay();
-      this.monthDropdown.classList.remove('show');
-      this.updateMonthTabs();
-      renderAll();
-    });
-  }
-
-  updateYearDisplay() {
-    this.yearDisplay.textContent = currentYear;
-    // 更新下拉菜单的选中项
-    this.yearDropdown.value = currentYear;
-  }
-
-  updateMonthDisplay() {
-    this.monthDisplay.textContent = currentMonth + 1; // 显示1-12
-    // 更新下拉菜单的选中项
-    this.monthDropdown.value = currentMonth;
-    // 检查是否需要显示回到今日按钮
-    this.checkTodayButtonVisibility();
-  }
-
-  // 检查是否需要显示回到今日按钮
-  checkTodayButtonVisibility() {
-    const isToday = currentYear === now.getFullYear() && currentMonth === now.getMonth();
-    if (isToday) {
-      this.todayBtn.style.display = 'none';
-    } else {
-      this.todayBtn.style.display = 'flex';
-    }
-  }
-
-  bindEvents() {
-    // 导航按钮（切换月份）
-    this.prevBtn.onclick = this.prevMonth.bind(this);
-    this.nextBtn.onclick = this.nextMonth.bind(this);
-
-    // 回到今日
-    this.todayBtn.onclick = this.goToToday.bind(this);
-
-    // 年份显示点击事件
-    this.yearDisplay.onclick = (e) => {
-      e.stopPropagation();
-      this.yearDropdown.classList.toggle('show');
-      this.monthDropdown.classList.remove('show');
-    };
-
-    // 月份显示点击事件
-    this.monthDisplay.onclick = (e) => {
-      e.stopPropagation();
-      this.monthDropdown.classList.toggle('show');
-      this.yearDropdown.classList.remove('show');
-    };
-
-    // 年份下拉菜单变化事件
-    this.yearDropdown.addEventListener('change', (e) => {
-      currentYear = parseInt(e.target.value);
-      this.updateYearDisplay();
-      this.yearDropdown.classList.remove('show');
-      this.checkTodayButtonVisibility();
-      renderAll();
-    });
-
-    // 月份下拉菜单变化事件
-    this.monthDropdown.addEventListener('change', (e) => {
-      currentMonth = parseInt(e.target.value);
-      this.updateMonthDisplay();
-      this.monthDropdown.classList.remove('show');
-      this.updateMonthTabs();
-      renderAll();
-    });
-
-    // 点击其他地方关闭下拉菜单
-    document.addEventListener('click', () => {
-      this.yearDropdown.classList.remove('show');
-      this.monthDropdown.classList.remove('show');
-    });
-
-    // 键盘快捷键
-    document.addEventListener('keydown', this.handleKeyPress.bind(this));
-  }
-
-  goToToday() {
-    currentYear = now.getFullYear();
-    currentMonth = now.getMonth();
-    this.updateYearDisplay();
-    this.updateMonthDisplay();
-    this.updateMonthTabs();
-    renderAll();
-    // 隐藏回到今日按钮
-    this.todayBtn.style.display = 'none';
-  }
-
-  prevMonth() {
+function initYearMonthSelector() {
+  const prevBtn = document.getElementById('prev-btn');
+  const nextBtn = document.getElementById('next-btn');
+  const yearMonthDisplay = document.getElementById('year-month-display');
+  const backToTodayBtn = document.getElementById('back-to-today');
+  
+  prevBtn.onclick = () => {
     currentMonth--;
     if (currentMonth < 0) {
       currentMonth = 11;
       currentYear--;
-      this.updateYearDisplay();
     }
-    this.updateMonthDisplay();
-    this.updateMonthTabs();
+    updateYearMonthDisplay();
     renderAll();
-    // 检查回到今日按钮的可见性
-    this.checkTodayButtonVisibility();
-    // 重置日历的transform属性
-    setTimeout(() => {
-      const calendar = document.getElementById('calendar');
-      if (calendar) {
-        calendar.style.transform = 'translateX(0)';
-      }
-    }, 100);
-  }
-
-  nextMonth() {
+  };
+  
+  nextBtn.onclick = () => {
     currentMonth++;
     if (currentMonth > 11) {
       currentMonth = 0;
       currentYear++;
-      this.updateYearDisplay();
     }
-    this.updateMonthDisplay();
-    this.updateMonthTabs();
+    updateYearMonthDisplay();
     renderAll();
-    // 检查回到今日按钮的可见性
-    this.checkTodayButtonVisibility();
-    // 重置日历的transform属性
-    setTimeout(() => {
-      const calendar = document.getElementById('calendar');
-      if (calendar) {
-        calendar.style.transform = 'translateX(0)';
-      }
-    }, 100);
-  }
-
-  updateMonthTabs() {
-    // 已移除月份标签，无需更新
-    return;
-  }
-
-  handleKeyPress(e) {
-    // 左右箭头切换月份
-    if (e.key === 'ArrowLeft') {
-      this.prevMonth();
-    } else if (e.key === 'ArrowRight') {
-      this.nextMonth();
-    }
-  }
-}
-
-// 月份标签组件
-class MonthTabs {
-  constructor() {
-    this.initTabs();
-  }
-
-  initTabs() {
-    const wrap = document.getElementById('month-tabs');
-    wrap.innerHTML = '';
-    const months = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
-    
-    for(let m = 0; m < 12; m++) {
-      const tab = document.createElement('div');
-      tab.className = `month-tab ${m === currentMonth ? 'active' : ''}`;
-      tab.textContent = months[m];
-      tab.onclick = () => {
-        currentMonth = m;
-        this.updateActiveTab(tab);
-        renderAll();
-      };
-      wrap.appendChild(tab);
-    }
-  }
-
-  updateActiveTab(activeTab) {
-    document.querySelectorAll('.month-tab').forEach(tab => {
-      tab.classList.remove('active');
-    });
-    activeTab.classList.add('active');
-  }
-}
-
-// 年份选择器逻辑（优化性能）
-function updateYearDisplay() {
-  // 由DateNavigator类管理
-}
-
-// 回到今日功能
-function goToToday() {
-  // 由DateNavigator类管理
-}
-
-function initYearSelector() {
-  // 由DateNavigator类管理
-}
-
-// 月份标签逻辑（优化性能）
-function initMonthTabs() {
-  // 已移除月份标签，无需初始化
-  return;
+  };
+  
+  // 添加年月显示区域的点击事件
+  yearMonthDisplay.onclick = openYearMonthModal;
+  
+  // 添加回到今日按钮点击事件
+  backToTodayBtn.onclick = () => {
+    const now = new Date();
+    currentYear = now.getFullYear();
+    currentMonth = now.getMonth();
+    updateYearMonthDisplay();
+    renderAll();
+  };
+  
+  updateYearMonthDisplay();
 }
 
 // 日历渲染（核心优化：今日高亮+周末标红+性能优化）
@@ -1806,7 +1510,8 @@ function renderCalendar() {
       schedules[dateKey].forEach((item, index) => {
         const tag = document.createElement('div');
         tag.className = `tag ${typeClass[item.type]}`;
-        tag.textContent = item.type;
+        const startTime = item.time.split('-')[0];
+        tag.textContent = `${startTime} ${item.client || '未知'}(${item.type})`;
         // 标签点击编辑档期
         tag.onclick = (e) => {
           e.stopPropagation();
@@ -1834,7 +1539,7 @@ function renderTable() {
   const fragment = document.createDocumentFragment();
   
   // 筛选当前年月的档期
-  const prefix = `${currentYear}-${formatDate(currentMonth + 1)}-`;
+  const prefix = `${currentYear}-${currentMonth + 1}-`;
   const currentMonthSchedules = Object.entries(schedules)
     .filter(([dateKey]) => dateKey.startsWith(prefix))
     .sort(([a], [b]) => new Date(a) - new Date(b));
@@ -2094,8 +1799,8 @@ function saveSchedule(e) {
 function saveLocal() {
   try {
     localStorage.setItem('schedules', JSON.stringify(schedules));
-    // 隐藏同步状态
-    document.getElementById('syncStatus').style.display = 'none';
+    // 更新同步状态
+    document.getElementById('syncStatus').textContent = `最后同步：${new Date().toLocaleString()}`;
   } catch (e) {
     alert('数据保存失败，请检查本地存储是否已满！');
     console.error('保存失败:', e);
@@ -2212,78 +1917,6 @@ window.addEventListener('load', init);
 const debouncedRenderAll = debounce(renderAll, 200);
 window.addEventListener('resize', debouncedRenderAll);
 
-// 左右滑动切换日期功能
-function initSwipeGesture() {
-  const calendar = document.getElementById('calendar');
-  let startX = 0;
-  let currentX = 0;
-  let isSwiping = false;
-  
-  // 防止滑动时页面滚动
-  calendar.addEventListener('touchstart', (e) => {
-    // 重置状态
-    isSwiping = true;
-    startX = e.touches[0].clientX;
-    currentX = startX;
-    
-    // 移除过渡效果，以便实时跟随手指
-    calendar.style.transition = 'none';
-  }, { passive: false });
-  
-  calendar.addEventListener('touchmove', (e) => {
-    if (!isSwiping) return;
-    
-    currentX = e.touches[0].clientX;
-    const diffX = startX - currentX;
-    
-    // 阻止页面滚动，确保整个日历都能跟随手指移动
-    e.preventDefault();
-    
-    // 实时跟随手指移动，1:1的位移比例
-    const translateValue = -diffX;
-    calendar.style.transform = `translateX(${translateValue}px)`;
-  }, { passive: false });
-  
-  calendar.addEventListener('touchend', () => {
-    if (!isSwiping) {
-      isSwiping = false;
-      return;
-    }
-    
-    // 恢复过渡效果
-    calendar.style.transition = 'transform 0.3s ease';
-    
-    const diffX = startX - currentX;
-    const swipeThreshold = 100; // 滑动阈值，需要更大的滑动距离来触发切换
-    
-    if (Math.abs(diffX) > swipeThreshold) {
-      // 执行月份切换
-      const dateNavigator = getDateNavigator();
-      if (diffX > 0) {
-        // 向左滑动，切换到下个月
-        dateNavigator.nextMonth();
-      } else {
-        // 向右滑动，切换到上个月
-        dateNavigator.prevMonth();
-      }
-    } else {
-      // 滑动距离不足，回弹到原位
-      calendar.style.transform = 'translateX(0)';
-    }
-    
-    isSwiping = false;
-  });
-}
-
-// 优化DateNavigator类，避免重复创建实例
-let dateNavigatorInstance = null;
-function getDateNavigator() {
-  if (!dateNavigatorInstance) {
-    dateNavigatorInstance = new DateNavigator();
-  }
-  return dateNavigatorInstance;
-}
-
 // 显示通知
 function showNotification(message, duration = 3000) {
   const notification = document.getElementById('notification');
@@ -2303,6 +1936,240 @@ window.addEventListener('storage', (e) => {
     showNotification('检测到档期数据已更新，已自动同步！');
   }
 });
+
+// 年月选择弹窗相关函数
+function openYearMonthModal() {
+  // 重置临时变量
+  tempYear = currentYear;
+  tempMonth = currentMonth;
+  
+  // 初始化滚轮内容
+  initYearWheel();
+  initMonthWheel();
+  
+  // 显示弹窗
+  document.getElementById('year-month-modal').style.display = 'flex';
+}
+
+function closeYearMonthModal() {
+  const modal = document.getElementById('year-month-modal');
+  const modalContent = modal.querySelector('.year-month-modal-content');
+  
+  // 添加关闭动画
+  modalContent.style.animation = 'slideDown 0.3s ease-out forwards';
+  
+  // 动画结束后隐藏弹窗
+  setTimeout(() => {
+    modal.style.display = 'none';
+    // 重置动画，以便下次打开时能正常显示
+    modalContent.style.animation = '';
+  }, 300);
+}
+
+function confirmYearMonth() {
+  // 更新当前年月
+  currentYear = tempYear;
+  currentMonth = tempMonth;
+  
+  // 更新显示
+  updateYearMonthDisplay();
+  
+  // 重新渲染
+  renderAll();
+  
+  // 关闭弹窗（带动画）
+  closeYearMonthModal();
+}
+
+function initYearWheel() {
+  const yearWheelContent = document.getElementById('year-wheel-content');
+  yearWheelContent.innerHTML = '';
+  
+  // 生成年份选项（当前年份前后10年）
+  const startYear = currentYear - 10;
+  const endYear = currentYear + 10;
+  
+  for (let year = startYear; year <= endYear; year++) {
+    const yearItem = document.createElement('div');
+    yearItem.className = 'picker-item';
+    yearItem.textContent = year + '年';
+    yearItem.dataset.year = year;
+    yearWheelContent.appendChild(yearItem);
+  }
+  
+  // 定位到当前年份
+  const initialOffset = (currentYear - startYear) * 52;
+  yearWheelContent.style.transform = `translateY(${(260 / 2) - 26 - initialOffset}px)`;
+  
+  // 绑定事件
+  bindWheelEvents('year');
+}
+
+function initMonthWheel() {
+  const monthWheelContent = document.getElementById('month-wheel-content');
+  monthWheelContent.innerHTML = '';
+  
+  // 生成月份选项
+  for (let month = 1; month <= 12; month++) {
+    const monthItem = document.createElement('div');
+    monthItem.className = 'picker-item';
+    monthItem.textContent = month + '月';
+    monthItem.dataset.month = month - 1; // 月份从0开始
+    monthWheelContent.appendChild(monthItem);
+  }
+  
+  // 定位到当前月份
+  const initialOffset = currentMonth * 52;
+  monthWheelContent.style.transform = `translateY(${(260 / 2) - 26 - initialOffset}px)`;
+  
+  // 绑定事件
+  bindWheelEvents('month');
+}
+
+function bindWheelEvents(type) {
+  const wheel = document.getElementById(`${type}-wheel`);
+  const wheelContent = document.getElementById(`${type}-wheel-content`);
+  
+  wheel.addEventListener('touchstart', (e) => handleWheelStart(e, type));
+  wheel.addEventListener('touchmove', (e) => handleWheelMove(e, type));
+  wheel.addEventListener('touchend', (e) => handleWheelEnd(e, type));
+  
+  // 也支持鼠标事件
+  wheel.addEventListener('mousedown', (e) => handleWheelStart(e, type));
+  wheel.addEventListener('mousemove', (e) => handleWheelMove(e, type));
+  wheel.addEventListener('mouseup', (e) => handleWheelEnd(e, type));
+  wheel.addEventListener('mouseleave', (e) => handleWheelEnd(e, type));
+}
+
+function handleWheelStart(e, type) {
+  if (type === 'year') {
+    isYearWheelScrolling = true;
+    yearWheelStartY = e.type === 'touchstart' ? e.touches[0].clientY : e.clientY;
+    yearWheelStartTransform = getCurrentTransform(type);
+  } else {
+    isMonthWheelScrolling = true;
+    monthWheelStartY = e.type === 'touchstart' ? e.touches[0].clientY : e.clientY;
+    monthWheelStartTransform = getCurrentTransform(type);
+  }
+}
+
+function handleWheelMove(e, type) {
+  if ((type === 'year' && !isYearWheelScrolling) || (type === 'month' && !isMonthWheelScrolling)) {
+    return;
+  }
+  
+  e.preventDefault();
+  
+  const currentY = e.type === 'touchmove' ? e.touches[0].clientY : e.clientY;
+  const deltaY = currentY - (type === 'year' ? yearWheelStartY : monthWheelStartY);
+  const startTransform = type === 'year' ? yearWheelStartTransform : monthWheelStartTransform;
+  
+  let newTransform = startTransform + deltaY;
+  
+  // 计算滚动范围限制
+  const centerY = 260 / 2 - 26; // 选中区域中心
+  let minTransform, maxTransform;
+  
+  if (type === 'year') {
+    // 年份范围：currentYear-10 到 currentYear+10，共21个年份
+    minTransform = centerY - (20 * 52); // 最小transform值（最后一个年份）
+    maxTransform = centerY; // 最大transform值（第一个年份）
+  } else {
+    // 月份范围：0-11，共12个月份
+    minTransform = centerY - (11 * 52); // 最小transform值（最后一个月份）
+    maxTransform = centerY; // 最大transform值（第一个月份）
+  }
+  
+  // 限制transform范围
+  newTransform = Math.max(minTransform, Math.min(maxTransform, newTransform));
+  
+  document.getElementById(`${type}-wheel-content`).style.transform = `translateY(${newTransform}px)`;
+  
+  // 更新临时值
+  updateTempValue(type);
+  
+  // 实时更新active状态，使高亮区域内的项目保持黑体加粗
+  updateWheelActiveState(type);
+}
+
+function handleWheelEnd(e, type) {
+  if (type === 'year') {
+    isYearWheelScrolling = false;
+  } else {
+    isMonthWheelScrolling = false;
+  }
+  
+  // 吸附到最近的选项
+  snapToNearest(type);
+}
+
+function getCurrentTransform(type) {
+  const wheelContent = document.getElementById(`${type}-wheel-content`);
+  const transform = wheelContent.style.transform;
+  if (!transform) return 0;
+  const match = transform.match(/translateY\(([\d.-]+)px\)/);
+  return match ? parseFloat(match[1]) : 0;
+}
+
+function updateTempValue(type) {
+  const wheelContent = document.getElementById(`${type}-wheel-content`);
+  const transform = getCurrentTransform(type);
+  const centerY = 260 / 2 - 26; // 选中区域中心
+  
+  if (type === 'year') {
+    const startYear = currentYear - 10;
+    const endYear = currentYear + 10;
+    const index = Math.round((centerY - transform) / 52);
+    const year = startYear + index;
+    // 限制年份范围
+    tempYear = Math.max(startYear, Math.min(endYear, year));
+  } else {
+    const index = Math.round((centerY - transform) / 52);
+    tempMonth = Math.max(0, Math.min(11, index));
+  }
+}
+
+function snapToNearest(type) {
+  const wheelContent = document.getElementById(`${type}-wheel-content`);
+  const transform = getCurrentTransform(type);
+  const centerY = 260 / 2 - 26; // 选中区域中心
+  
+  let index;
+  if (type === 'year') {
+    const startYear = currentYear - 10;
+    const endYear = currentYear + 10;
+    let calculatedIndex = Math.round((centerY - transform) / 52);
+    // 限制年份范围对应的索引
+    index = Math.max(0, Math.min(20, calculatedIndex)); // 20是因为从startYear到endYear共有21个年份
+    tempYear = startYear + index;
+  } else {
+    let calculatedIndex = Math.round((centerY - transform) / 52);
+    // 限制月份范围对应的索引
+    index = Math.max(0, Math.min(11, calculatedIndex));
+    tempMonth = index;
+  }
+  
+  const newTransform = centerY - (index * 52);
+  wheelContent.style.transform = `translateY(${newTransform}px)`;
+  
+  // 更新选中状态
+  updateWheelActiveState(type);
+}
+
+function updateWheelActiveState(type) {
+  const wheelContent = document.getElementById(`${type}-wheel-content`);
+  const items = wheelContent.querySelectorAll('.picker-item');
+  
+  items.forEach((item, index) => {
+    if (type === 'year') {
+      const startYear = currentYear - 10;
+      const year = startYear + index;
+      item.classList.toggle('active', year === tempYear);
+    } else {
+      item.classList.toggle('active', index === tempMonth);
+    }
+  });
+}
 </script>
 </body>
 </html>
