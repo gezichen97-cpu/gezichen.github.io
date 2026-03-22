@@ -1,0 +1,2308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
+<title>摄影师档期管理（优化版）</title>
+<style>
+/* 全局重置 + 移动端基础样式 */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+:root {
+  /* 主色调 */
+  --primary: #409eff;
+  --primary-light: #66b1ff;
+  --primary-dark: #337ecc;
+  /* 功能色 */
+  --success: #67c23a;
+  --success-light: #85ce61;
+  --danger: #f56c6c;
+  --danger-light: #f78989;
+  --warning: #e6a23c;
+  --holiday-bg: #f0f7ff;    /* 节假日背景色 */
+  --workday-bg: #f5f5f5;    /* 调休上班背景色 */
+  --holiday-tag: #409eff;   /* 休字角标色 */
+  --work-tag: #ff7d00;      /* 班字角标色 */
+  /* 中性色 */
+  --white: #ffffff;
+  --gray-50: #f9fafb;
+  --gray-100: #f5f7fa;
+  --gray-200: #e9ecef;
+  --gray-300: #dee2e6;
+  --gray-600: #868e96;
+  --gray-800: #343a40;
+  --gray-900: #212529;
+  /* 标签色 */
+  --tag-wedding: #e74c3c;
+  --tag-engagement: #9b59b6;
+  --tag-birthday: #f39c12;
+  --tag-thanks: #1abc9c;
+  --tag-cert: #3498db;
+  --tag-creative: #487eb0;
+  /* 通用样式变量 */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.08);
+  --transition: all 0.2s ease;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 50%;
+}
+body {
+  background: var(--gray-100);
+  padding: 0;
+  margin: 0;
+  min-width: 320px;
+  max-width: 100vw;
+  line-height: 1.5;
+  -webkit-tap-highlight-color: transparent; /* 去除移动端点击高亮 */
+  overflow-x: hidden;
+}
+.container {
+  width: 100%; /* 铺满移动端宽度 */
+  margin: 0;
+  background: var(--white);
+  border-radius: 0;
+  padding: 12px;
+  box-shadow: none;
+  min-height: 100vh;
+}
+
+/* 头部样式（优化交互与视觉） */
+.header {
+  text-align: center;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--gray-200);
+}
+.header h1 {
+  font-size: 20px;
+  color: var(--gray-800);
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+.sync-status {
+  font-size: 12px;
+  color: var(--gray-600);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.sync-status::before {
+  content: "✓";
+  color: var(--success);
+  font-size: 14px;
+}
+
+/* 日期导航栏 */
+.date-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--gray-200);
+}
+
+/* 年月导航 */
+.year-month-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: flex-start;
+}
+
+/* 导航按钮 */
+.nav-btn {
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--gray-100);
+  color: var(--gray-800);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.nav-btn:hover, .nav-btn:active {
+  background: var(--primary-light);
+  color: var(--white);
+  transform: scale(0.95);
+}
+
+/* 年月选择器 */
+.year-month-selector {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--gray-50);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  padding: 4px 8px;
+}
+
+/* 年份选择器 */
+.year-selector {
+  position: relative;
+  display: inline-block;
+}
+.year-display {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--primary);
+  min-width: 60px;
+  text-align: center;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.year-display:hover {
+  background: var(--gray-100);
+}
+
+/* 年月分隔符 */
+.year-month-separator {
+  font-size: 14px;
+  color: var(--gray-600);
+  font-weight: 500;
+}
+
+/* 月份选择器 */
+.month-selector {
+  position: relative;
+  display: inline-block;
+}
+.month-display {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--primary);
+  min-width: 40px;
+  text-align: center;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.month-display:hover {
+  background: var(--gray-100);
+}
+
+/* 年份下拉菜单 */
+.year-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  max-height: 200px;
+  overflow-y: auto;
+  background: var(--white);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  z-index: 100;
+  display: none;
+  animation: slideDown 0.2s ease;
+}
+.year-dropdown.show {
+  display: block;
+}
+.year-dropdown option {
+  padding: 8px 12px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.year-dropdown option:hover {
+  background: var(--gray-100);
+}
+
+/* 月份下拉菜单 */
+.month-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  max-height: 200px;
+  overflow-y: auto;
+  background: var(--white);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  z-index: 100;
+  display: none;
+  animation: slideDown 0.2s ease;
+}
+.month-dropdown.show {
+  display: block;
+}
+.month-dropdown option {
+  padding: 8px 12px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.month-dropdown option:hover {
+  background: var(--gray-100);
+}
+
+/* 回到今日按钮 */
+.today-btn {
+  width: 30px;
+  height: 30px;
+  font-size: 14px;
+  font-weight: 600;
+  background: var(--success);
+  color: var(--white);
+  border: none;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.today-btn:hover, .today-btn:active {
+  background: var(--success-light);
+  transform: scale(0.95);
+}
+
+/* 月份标签容器 */
+.month-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  transition: var(--transition);
+}
+
+/* 月份标签（优化选中态与点击反馈） */
+.month-tab {
+  flex: 1;
+  min-width: 40px;
+  padding: 8px 0;
+  border-radius: var(--radius-md);
+  background: var(--gray-100);
+  font-size: 12px;
+  text-align: center;
+  cursor: pointer;
+  border: none;
+  transition: var(--transition);
+  color: var(--gray-800);
+  position: relative;
+  overflow: hidden;
+}
+.month-tab.active {
+  background: var(--primary);
+  color: var(--white);
+  font-weight: 500;
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
+.month-tab:hover:not(.active) {
+  background: var(--gray-200);
+  transform: translateY(-1px);
+}
+.month-tab:active {
+  transform: scale(0.95) translateY(0);
+}
+
+/* 动画效果 */
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 响应式设计 */
+@media (max-width: 480px) {
+  /* 通用移动端样式 */
+  .container {
+    padding: 8px;
+  }
+  
+  /* 日期导航 */
+  .year-month-nav {
+    gap: 6px;
+  }
+  
+  .nav-btn {
+    width: 28px;
+    height: 28px;
+    font-size: 14px;
+  }
+  
+  .year-month-selector {
+    padding: 3px 6px;
+  }
+  
+  .year-display {
+    font-size: 14px;
+    min-width: 50px;
+    padding: 3px 6px;
+  }
+  
+  .month-display {
+    font-size: 14px;
+    min-width: 35px;
+    padding: 3px 6px;
+  }
+  
+  .year-month-separator {
+    font-size: 12px;
+  }
+  
+  .today-btn {
+    width: 28px;
+    height: 28px;
+    font-size: 13px;
+  }
+  
+  /* 日历 */
+  .calendar {
+    grid-template-rows: repeat(auto-fill, minmax(55px, auto));
+    gap: 1px;
+  }
+  
+  .calendar-day {
+    min-height: 55px;
+    padding: 3px 1px;
+  }
+  
+  .day-content {
+    height: 32px;
+    padding: 1px 0;
+  }
+  
+  .calendar-day .day-number {
+    font-size: 12px;
+    min-height: 14px;
+  }
+  
+  .lunar-holiday-text {
+    font-size: 7px;
+    min-height: 9px;
+  }
+  
+  .solar-term {
+    font-size: 6px;
+    min-height: 7px;
+  }
+  
+  .tag-container {
+    max-height: 20px;
+  }
+  
+  .tag {
+    font-size: 8px;
+    padding: 1px 2px;
+  }
+  
+  /* 档期表格 */
+  .schedule-table {
+    font-size: 10px;
+  }
+  
+  .schedule-table th, .schedule-table td {
+    padding: 6px 4px;
+  }
+}
+
+@media (max-width: 320px) {
+  /* 小屏幕设备 */
+  .calendar {
+    grid-template-rows: repeat(auto-fill, minmax(50px, auto));
+  }
+  
+  .calendar-day {
+    min-height: 50px;
+  }
+  
+  .day-content {
+    height: 30px;
+  }
+  
+  .calendar-day .day-number {
+    font-size: 11px;
+  }
+  
+  .lunar-holiday-text {
+    font-size: 6px;
+  }
+  
+  .solar-term {
+    font-size: 5px;
+  }
+}
+
+/* 导出导入按钮（优化视觉层级） */
+.import-export {
+  text-align: center;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.import-export button {
+  padding: 7px 14px;
+  font-size: 12px;
+  background: var(--primary);
+  color: var(--white);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  border: none;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.import-export button:hover {
+  background: var(--primary-light);
+}
+.import-export button:active {
+  background: var(--primary-dark);
+}
+
+/* 月份标签（优化选中态与点击反馈） */
+.month-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between; /* 均匀分布铺满 */
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.month-tab {
+  flex: 1; /* 自动拉伸铺满 */
+  min-width: 40px;
+  padding: 8px 0;
+  border-radius: var(--radius-md);
+  background: var(--gray-100);
+  font-size: 12px;
+  text-align: center;
+  cursor: pointer;
+  border: none; /* 去掉边框，无格子感 */
+  transition: var(--transition);
+  color: var(--gray-800);
+}
+.month-tab.active {
+  background: var(--primary);
+  color: var(--white);
+  font-weight: 500;
+  box-shadow: var(--shadow-sm);
+}
+.month-tab:hover:not(.active) {
+  background: var(--gray-200);
+}
+.month-tab:active {
+  transform: scale(0.95);
+}
+
+/* 日历表头（优化视觉） */
+.calendar-header {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr); /* 7列均分 */
+  grid-template-rows: 30px; /* 固定行高 */
+  gap: 0; /* 无间距，保证对齐 */
+  margin-bottom: 8px;
+  width: 100%;
+}
+.calendar-header div {
+  text-align: center; /* 星期居中 */
+  font-size: 12px;
+  color: var(--gray-600);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent; /* 去掉背景，无格子感 */
+  border: none; /* 去掉边框 */
+  font-weight: 500;
+  width: 100%; /* 强制铺满单元格 */
+  height: 100%; /* 强制铺满单元格 */
+}
+/* 周末标红 */
+.calendar-header div:first-child, .calendar-header div:last-child {
+  color: var(--danger);
+}
+
+/* 日历主体（核心：优化点击反馈+视觉层次） */
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr); /* 7列均分，固定宽度 */
+  grid-template-rows: repeat(auto-fill, minmax(80px, auto)); /* 增加最小行高，容纳更多标签 */
+  gap: 2px; /* 极小间距，不影响对齐 */
+  margin-bottom: 16px;
+  width: 100%; /* 强制铺满容器 */
+  max-width: 100%;
+}
+.calendar-day {
+  background: transparent; /* 默认透明背景 */
+  border-radius: var(--radius-md);
+  padding: 4px 2px;
+  width: 100%; /* 强制铺满单元格 */
+  height: 100%; /* 强制铺满单元格 */
+  cursor: pointer;
+  position: relative;
+  border: none; /* 彻底去掉边框 */
+  transition: var(--transition);
+  display: flex;
+  flex-direction: column;
+  align-items: center; /* 所有内容居中 */
+  justify-content: flex-start;
+  overflow: visible; /* 允许标签溢出显示 */
+  min-height: 80px; /* 增加最小高度，容纳更多标签 */
+}
+/* 节假日背景 */
+.calendar-day.holiday {
+  background: var(--holiday-bg);
+}
+/* 调休上班背景 */
+.calendar-day.work-day {
+  background: var(--workday-bg);
+}
+/* 空日期样式（完全透明，无格子） */
+.calendar-day.empty {
+  background: transparent;
+  cursor: default;
+}
+/* 今日高亮 */
+.calendar-day.today .day-number {
+  border: 3px solid var(--primary);
+  box-shadow: 0 0 0 1px rgba(64, 158, 255, 0.3);
+  z-index: 10;
+  position: relative;
+  border-radius: var(--radius-md);
+  padding: 2px 6px;
+  display: inline-block;
+}
+/* 角标样式（休/班）- 绝对定位不占空间 */
+.corner-tag {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 8px;
+  color: white;
+  font-weight: 600;
+  z-index: 1; /* 保证在最上层 */
+}
+/* 休字角标 */
+.corner-tag.holiday {
+  background: var(--holiday-tag);
+}
+/* 班字角标 */
+.corner-tag.work {
+  background: var(--work-tag);
+}
+/* 日期容器（固定高度+不挤压） */
+.day-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 2px 0;
+  margin-top: 2px; /* 给角标留空间 */
+  height: 36px; /* 固定高度，关键！ */
+  justify-content: flex-start; /* 从顶部开始布局 */
+  flex-shrink: 0; /* 防止被压缩 */
+  text-align: center; /* 文本居中 */
+  line-height: 1.1; /* 统一行高 */
+}
+/* 日期数字样式（居中+周末标红） */
+.calendar-day .day-number {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--gray-800);
+  margin-bottom: 2px;
+  line-height: 1.1;
+  min-height: 16px; /* 固定高度，确保数字不会影响布局 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* 周末日期数字标红 */
+.calendar-day.weekend .day-number {
+  color: var(--danger);
+}
+/* 农历/节假日共用样式（居中） */
+.lunar-holiday-text {
+  font-size: 8px;
+  line-height: 1.1;
+  min-height: 10px; /* 固定高度，确保文字不会影响布局 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 节假日文字样式 */
+.lunar-holiday-text.holiday {
+  color: var(--holiday-tag);
+  font-weight: 500;
+}
+/* 农历文字样式 */
+.lunar-holiday-text.lunar {
+  color: var(--gray-600);
+}
+/* 节气样式（单独显示） */
+.solar-term {
+  font-size: 7px;
+  color: var(--primary);
+  line-height: 1.1;
+  margin-top: 1px;
+  min-height: 8px; /* 固定高度，确保节气不会影响布局 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 日期hover/active效果（优化反馈） */
+.calendar-day:hover:not(.empty) {
+  background: var(--gray-100) !important; /* 覆盖节假日/调休背景 */
+  transform: scale(0.98);
+}
+.calendar-day:active:not(.empty) {
+  background: var(--gray-200) !important;
+}
+
+/* 档期标签容器（核心：优化层级） */
+.tag-container {
+  position: absolute; /* 绝对定位，不占用文档流空间！ */
+  bottom: 2px; /* 固定在单元格底部 */
+  left: 0;
+  width: 100%; /* 铺满单元格宽度 */
+  padding: 0 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 0; /* 保证在日期下方 */
+  max-height: 40px; /* 增加最大高度，容纳更多标签 */
+  overflow: visible; /* 允许标签溢出显示 */
+  flex-wrap: wrap;
+  gap: 1px;
+}
+/* 档期标签（优化视觉+交互） */
+.tag {
+  font-size: 8px;
+  padding: 1px 3px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 1px;
+  color: var(--white) !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+  border: none; /* 去掉标签边框 */
+  box-shadow: none; /* 去掉阴影，无格子感 */
+  width: 90%; /* 固定宽度 */
+  text-align: center; /* 标签文字居中 */
+  line-height: 1.1; /* 固定行高 */
+  transition: var(--transition);
+  flex-shrink: 0;
+}
+.tag:hover {
+  filter: brightness(1.1);
+  transform: scale(1.02);
+}
+.tag-婚礼 { background: var(--tag-wedding); }
+.tag-订婚 { background: var(--tag-engagement); }
+.tag-周岁宴 { background: var(--tag-birthday); }
+.tag-答谢宴 { background: var(--tag-thanks); }
+.tag-领证 { background: var(--tag-cert); }
+.tag-创作 { background: var(--tag-creative); }
+
+/* 模态框（优化动画+遮罩） */
+.modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  backdrop-filter: blur(2px);
+  animation: modalFadeIn 0.2s ease;
+}
+@keyframes modalFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.modal-content {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  padding: 20px 16px;
+  width: 100%;
+  max-width: 400px;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-md);
+  animation: modalSlideUp 0.2s ease;
+  transform-origin: center;
+}
+@keyframes modalSlideUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.modal-content h2 {
+  font-size: 18px;
+  margin-bottom: 16px;
+  color: var(--gray-800);
+  font-weight: 600;
+}
+.form-group {
+  margin-bottom: 12px;
+}
+.form-group label {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 4px;
+  color: var(--gray-800);
+  font-weight: 500;
+}
+.form-group input, .form-group select, .form-group textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  font-size: 12px;
+  transition: var(--transition);
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.1);
+}
+.time-selector {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+.time-selector select {
+  flex: 1;
+}
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+.btn-save, .btn-cancel {
+  padding: 8px 16px;
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-size: 12px;
+  transition: var(--transition);
+}
+.btn-save {
+  background: var(--success);
+  color: var(--white);
+}
+.btn-save:hover {
+  background: var(--success-light);
+}
+.btn-save:active {
+  background: #529b2e;
+}
+.btn-cancel {
+  background: var(--gray-100);
+  color: var(--gray-800);
+}
+.btn-cancel:hover {
+  background: var(--gray-200);
+}
+.btn-delete {
+  background: var(--danger);
+  color: var(--white);
+  font-size: 11px;
+  padding: 4px 8px;
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.btn-delete:hover {
+  background: var(--danger-light);
+}
+.btn-delete:active {
+  background: #e45656;
+}
+
+/* 已有档期列表（优化视觉） */
+.existing-schedules {
+  margin-bottom: 16px;
+  padding: 10px;
+  background: var(--gray-50);
+  border-radius: var(--radius-md);
+  border: none; /* 去掉边框 */
+}
+.existing-schedules h4 {
+  font-size: 12px;
+  margin-bottom: 8px;
+  color: var(--gray-800);
+}
+.schedule-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--gray-200);
+  font-size: 12px;
+}
+.schedule-item:last-child {
+  border-bottom: none;
+}
+
+/* 档期明细表格（优化滚动+视觉） */
+.schedule-list {
+  margin-top: 10px;
+}
+.schedule-list h2 {
+  font-size: 16px;
+  margin-bottom: 12px;
+  color: var(--gray-800);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.schedule-list h2::before {
+  content: "";
+  width: 4px;
+  height: 16px;
+  background: var(--primary);
+  border-radius: var(--radius-sm);
+}
+.schedule-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch; /* 移动端弹性滚动 */
+  border-radius: var(--radius-md);
+  border: 1px solid var(--gray-200);
+}
+.schedule-table {
+  width: 100%;
+  min-width: 500px;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+.schedule-table th, .schedule-table td {
+  padding: 8px 6px;
+  text-align: left;
+  border-bottom: 1px solid var(--gray-200); /* 弱化表格线 */
+  border-right: none; /* 去掉右侧边框，无格子感 */
+}
+.schedule-table th {
+  background: var(--gray-50);
+  color: var(--gray-600);
+  font-weight: 500;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+/* 表格行hover效果 */
+.schedule-table tbody tr:hover {
+  background: var(--gray-50);
+}
+/* 空数据提示优化 */
+.empty-table {
+  text-align: center;
+  padding: 20px;
+  color: var(--gray-600);
+  font-size: 12px;
+}
+
+/* 移动端小屏幕适配（保持固定尺寸） */
+@media (max-width: 375px) {
+  .calendar {
+    grid-template-rows: repeat(auto-fill, 70px); /* 小屏稍减行高，但仍固定 */
+  }
+  .day-content {
+    height: 35px; /* 同步调整 */
+  }
+  .day-number {
+    font-size: 12px !important;
+  }
+  .tag {
+    font-size: 9px;
+    padding: 1px 3px;
+  }
+  .lunar-holiday-text {
+    font-size: 7px;
+  }
+  .solar-term {
+    font-size: 7px;
+  }
+  .corner-tag {
+    width: 12px;
+    height: 12px;
+    font-size: 7px;
+  }
+  .tag-container {
+    max-height: 25px; /* 小屏调整标签容器高度 */
+  }
+}
+
+/* 加载提示样式 */
+.loading {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+  padding: 10px 20px;
+  border-radius: var(--radius-md);
+  font-size: 12px;
+  z-index: 2000;
+  display: none;
+  animation: fadeIn 0.2s ease;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div id="syncStatus" class="sync-status">已加载本地数据</div>
+    <!-- 日期导航栏 -->
+    <div class="date-nav">
+      <!-- 年月导航 -->
+      <div class="year-month-nav">
+        <button id="prev-btn" class="nav-btn">‹</button>
+        <div class="year-month-selector">
+          <div class="year-selector">
+            <span class="year-display" id="year-display">2026</span>
+            <select id="year-dropdown" class="year-dropdown">
+              <!-- 动态生成年份选项 -->
+            </select>
+          </div>
+          <span class="year-month-separator">年</span>
+          <div class="month-selector">
+            <span class="month-display" id="month-display">3</span>
+            <select id="month-dropdown" class="month-dropdown">
+              <!-- 动态生成月份选项 -->
+            </select>
+          </div>
+          <span class="year-month-separator">月</span>
+        </div>
+        <button id="next-btn" class="nav-btn">›</button>
+        <button id="today-btn" class="today-btn">今</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 日历表头 -->
+  <div class="calendar-header">
+    <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+  </div>
+  <!-- 日历格子容器（固定尺寸+无位移） -->
+  <div class="calendar" id="calendar"></div>
+
+  <!-- 档期明细表格 -->
+  <div class="schedule-list">
+    <h2>档期明细</h2>
+    <div class="schedule-table-wrap">
+      <table class="schedule-table">
+        <thead>
+          <tr>
+            <th>日期</th>
+            <th>时间</th>
+            <th>客户</th>
+            <th>类型</th>
+            <th>地点</th>
+            <th>状态</th>
+            <th>备注</th>
+          </tr>
+        </thead>
+        <tbody id="schedule-table-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- 档期操作弹窗 -->
+<div class="modal" id="schedule-modal">
+  <div class="modal-content">
+    <h2 id="modal-title">添加档期</h2>
+    <div id="existing-schedules" class="existing-schedules"></div>
+    <form id="schedule-form">
+      <input type="hidden" id="schedule-date">
+      <input type="hidden" id="edit-index" value="-1">
+      <div class="form-group">
+        <label>客户姓名</label>
+        <input type="text" id="client-name" placeholder="请输入客户姓名" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label>拍摄类型</label>
+        <select id="shoot-type">
+          <option value="婚礼">婚礼</option>
+          <option value="订婚">订婚</option>
+          <option value="周岁宴">周岁宴</option>
+          <option value="答谢宴">答谢宴</option>
+          <option value="领证">领证</option>
+          <option value="创作">创作</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>拍摄时间</label>
+        <div class="time-selector">
+          <select id="start-time"></select>
+          <span>-</span>
+          <select id="end-time"></select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>拍摄地点</label>
+        <input type="text" id="shoot-location" placeholder="请输入拍摄地点" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label>档期状态</label>
+        <select id="schedule-status">
+          <option value="free">空档</option>
+          <option value="booked">定档</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>备注信息</label>
+        <textarea id="schedule-note" rows="3" placeholder="请输入备注（选填）" autocomplete="off"></textarea>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" onclick="closeModal()">取消</button>
+        <button type="submit" class="btn-save">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 加载提示 -->
+<div class="loading" id="loading">处理中...</div>
+
+<!-- 通知提示 -->
+<div class="notification" id="notification" style="display: none; position: fixed; top: 20px; right: 20px; background: #409eff; color: white; padding: 12px 16px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); z-index: 2000; animation: slideInRight 0.3s ease;">
+  检测到档期数据已更新，已自动同步！
+</div>
+
+<style>
+@keyframes slideInRight {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+</style>
+
+<script>
+// 全局变量
+const now = new Date();
+let currentYear = now.getFullYear();
+let currentMonth = now.getMonth();
+let schedules = JSON.parse(localStorage.getItem('schedules')) || {};
+const today = `${now.getFullYear()}-${formatDate(now.getMonth() + 1)}-${formatDate(now.getDate())}`; // 今日日期标识
+
+// 拍摄类型样式映射
+const typeClass = {
+  婚礼: 'tag-婚礼',
+  订婚: 'tag-订婚',
+  周岁宴: 'tag-周岁宴',
+  答谢宴: 'tag-答谢宴',
+  领证: 'tag-领证',
+  创作: 'tag-创作'
+};
+
+// ========== 农历/节假日核心功能 ==========
+// 1. 农历转换核心函数（支持闰月）
+class Lunar {
+  constructor() {
+    this.lunarInfo = [
+      0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,
+      0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,
+      0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,
+      0x06566,0x0d4a0,0x0ea50,0x06e95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,
+      0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,
+      0x06ca0,0x0b550,0x15355,0x04da0,0x0a5d0,0x14573,0x052d0,0x0a9a8,0x0e950,0x06aa0,
+      0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,
+      0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b5a0,0x195a6,
+      0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,
+      0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x055c0,0x0ab60,0x096d5,0x092e0,
+      0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,
+      0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930,
+      0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,
+      0x05aa0,0x076a3,0x096d0,0x04bd7,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,
+      0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0
+    ];
+    this.solarTerm = [
+      "小寒","大寒","立春","雨水","惊蛰","春分","清明","谷雨","立夏","小满","芒种","夏至",
+      "小暑","大暑","立秋","处暑","白露","秋分","寒露","霜降","立冬","小雪","大雪","冬至"
+    ];
+    this.gan = ["甲","乙","丙","丁","戊","己","庚","辛","壬","癸"];
+    this.zhi = ["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"];
+    this.animals = ["鼠","牛","虎","兔","龙","蛇","马","羊","猴","鸡","狗","猪"];
+    this.lunarMonth = ["正","二","三","四","五","六","七","八","九","十","冬","腊"];
+    this.lunarDay = ["初一","初二","初三","初四","初五","初六","初七","初八","初九","初十",
+                     "十一","十二","十三","十四","十五","十六","十七","十八","十九","二十",
+                     "廿一","廿二","廿三","廿四","廿五","廿六","廿七","廿八","廿九","三十"];
+  }
+
+  // 获取农历日期（年,月,日）返回{lunarYear, lunarMonth, lunarDay, isLeap, lunarYearCN, lunarMonthCN, lunarDayCN}
+  getLunarDate(y, m, d) {
+    let i, leap = 0, temp = 0;
+    let lunarYear = y, lunarMonth = 0, lunarDay = 0;
+    let solarDate = new Date(y, m, d);
+    let solarDays = this.getDaysBetween(new Date(1900, 0, 31), solarDate);
+    
+    for (i = 1900; i < 2100 && solarDays > 0; i++) {
+      temp = this.getLunarYearDays(i);
+      solarDays -= temp;
+    }
+    if (solarDays < 0) {
+      solarDays += temp;
+      i--;
+    }
+    lunarYear = i;
+    
+    leap = this.getLeapMonth(i);
+    let isLeap = false;
+    for (i = 1; i < 13 && solarDays > 0; i++) {
+      if (leap > 0 && i === (leap + 1) && !isLeap) {
+        --i;
+        isLeap = true;
+        temp = this.getLunarMonthDays(lunarYear, i);
+      } else {
+        temp = this.getLunarMonthDays(lunarYear, i);
+      }
+      if (isLeap && i === (leap + 1)) isLeap = false;
+      solarDays -= temp;
+      if (!isLeap) lunarMonth++;
+    }
+    if (solarDays < 0) {
+      solarDays += temp;
+      --i;
+      lunarMonth--;
+    }
+    lunarDay = solarDays + 1;
+    
+    // 农历年月中文
+    let lunarYearCN = this.gan[(lunarYear - 4) % 10] + this.zhi[(lunarYear - 4) % 12] + "年";
+    let lunarMonthCN = (isLeap ? "闰" : "") + this.lunarMonth[lunarMonth - 1] + "月";
+    let lunarDayCN = this.lunarDay[lunarDay - 1];
+    
+    return {
+      lunarYear, lunarMonth, lunarDay, isLeap,
+      lunarYearCN, lunarMonthCN, lunarDayCN,
+      animal: this.animals[(lunarYear - 4) % 12]
+    };
+  }
+
+  // 获取节气
+  getSolarTerm(y, m, d) {
+    const termInfo = [
+      0,21208,42467,63836,85337,107014,128867,150921,173149,195551,218072,240693,
+      263343,285989,308563,331033,353350,375494,397447,419210,440795,462224,483532,504758
+    ];
+    let date = new Date(y, m, d);
+    let num = Math.floor((date.getTime() - new Date(y, 0, 1).getTime()) / 86400000);
+    let index = Math.floor((num * 24 + 2) / 30);
+    if (index < 24) {
+      let day = Math.floor(termInfo[index] / 1000);
+      let hour = Math.floor((termInfo[index] % 1000) / 60);
+      let minute = termInfo[index] % 60;
+      let termDate = new Date(y, m, day, hour, minute);
+      if (Math.abs(date.getTime() - termDate.getTime()) < 86400000) {
+        return this.solarTerm[index];
+      }
+    }
+    return "";
+  }
+
+  // 获取农历年天数
+  getLunarYearDays(y) {
+    let sum = 348;
+    for (let i = 0x8000; i > 0x8; i >>= 1) {
+      sum += (this.lunarInfo[y - 1900] & i) ? 1 : 0;
+    }
+    return sum + this.getLunarMonthDays(y, this.getLeapMonth(y));
+  }
+
+  // 获取农历月天数
+  getLunarMonthDays(y, m) {
+    return (this.lunarInfo[y - 1900] & (0x10000 >> m)) ? 30 : 29;
+  }
+
+  // 获取闰月
+  getLeapMonth(y) {
+    return this.lunarInfo[y - 1900] & 0xf;
+  }
+
+  // 日期差
+  getDaysBetween(d1, d2) {
+    return Math.floor((d2.getTime() - d1.getTime()) / 86400000);
+  }
+}
+
+// 2. 节假日/调休数据（2024-2026年，可扩展）
+const holidayData = {
+  // 2024年
+  2024: {
+    "1-1": { name: "元旦", type: "holiday" },
+    "2-10": { name: "春节", type: "holiday" },
+    "2-11": { name: "春节", type: "holiday" },
+    "2-12": { name: "春节", type: "holiday" },
+    "2-13": { name: "春节", type: "holiday" },
+    "2-14": { name: "春节", type: "holiday" },
+    "2-15": { name: "春节", type: "holiday" },
+    "2-16": { name: "春节", type: "holiday" },
+    "2-4": { name: "", type: "work" },
+    "2-18": { name: "", type: "work" },
+    "4-4": { name: "清明节", type: "holiday" },
+    "4-5": { name: "清明节", type: "holiday" },
+    "4-6": { name: "清明节", type: "holiday" },
+    "4-7": { name: "", type: "work" },
+    "5-1": { name: "劳动节", type: "holiday" },
+    "5-2": { name: "劳动节", type: "holiday" },
+    "5-3": { name: "劳动节", type: "holiday" },
+    "5-4": { name: "劳动节", type: "holiday" },
+    "5-5": { name: "劳动节", type: "holiday" },
+    "4-28": { name: "", type: "work" },
+    "5-11": { name: "", type: "work" },
+    "6-10": { name: "端午节", type: "holiday" },
+    "9-15": { name: "中秋节", type: "holiday" },
+    "9-16": { name: "中秋节", type: "holiday" },
+    "9-17": { name: "中秋节", type: "holiday" },
+    "10-1": { name: "国庆节", type: "holiday" },
+    "10-2": { name: "国庆节", type: "holiday" },
+    "10-3": { name: "国庆节", type: "holiday" },
+    "10-4": { name: "国庆节", type: "holiday" },
+    "10-5": { name: "国庆节", type: "holiday" },
+    "10-6": { name: "国庆节", type: "holiday" },
+    "10-7": { name: "国庆节", type: "holiday" },
+    "9-29": { name: "", type: "work" },
+    "10-12": { name: "", type: "work" },
+    // 补充特色节日
+    "5-4": { name: "青年节", type: "holiday" },
+    "5-12": { name: "母亲节", type: "holiday" }
+  },
+  // 2025年
+  2025: {
+    "1-1": { name: "元旦", type: "holiday" },
+    "1-2": { name: "元旦", type: "holiday" },
+    "1-3": { name: "元旦", type: "holiday" },
+    "1-5": { name: "", type: "work" },
+    "1-29": { name: "春节", type: "holiday" },
+    "1-30": { name: "春节", type: "holiday" },
+    "1-31": { name: "春节", type: "holiday" },
+    "2-1": { name: "春节", type: "holiday" },
+    "2-2": { name: "春节", type: "holiday" },
+    "2-3": { name: "春节", type: "holiday" },
+    "2-4": { name: "春节", type: "holiday" },
+    "1-26": { name: "", type: "work" },
+    "2-8": { name: "", type: "work" },
+    "4-5": { name: "清明节", type: "holiday" },
+    "4-6": { name: "清明节", type: "holiday" },
+    "4-7": { name: "清明节", type: "holiday" },
+    "4-8": { name: "", type: "work" },
+    "5-1": { name: "劳动节", type: "holiday" },
+    "5-2": { name: "劳动节", type: "holiday" },
+    "5-3": { name: "劳动节", type: "holiday" },
+    "5-4": { name: "劳动节", type: "holiday" },
+    "5-5": { name: "劳动节", type: "holiday" },
+    "4-27": { name: "", type: "work" },
+    "5-10": { name: "", type: "work" },
+    "5-31": { name: "端午节", type: "holiday" },
+    "9-7": { name: "中秋节", type: "holiday" },
+    "10-1": { name: "国庆节", type: "holiday" },
+    "10-2": { name: "国庆节", type: "holiday" },
+    "10-3": { name: "国庆节", type: "holiday" },
+    "10-4": { name: "国庆节", type: "holiday" },
+    "10-5": { name: "国庆节", type: "holiday" },
+    "10-6": { name: "国庆节", type: "holiday" },
+    "10-7": { name: "国庆节", type: "holiday" },
+    "9-28": { name: "", type: "work" },
+    "10-11": { name: "", type: "work" },
+    // 补充特色节日
+    "5-4": { name: "青年节", type: "holiday" },
+    "5-11": { name: "母亲节", type: "holiday" }
+  },
+  // 2026年
+  2026: {
+    "1-1": { name: "元旦", type: "holiday" },
+    "2-17": { name: "春节", type: "holiday" },
+    "2-18": { name: "春节", type: "holiday" },
+    "2-19": { name: "春节", type: "holiday" },
+    "2-20": { name: "春节", type: "holiday" },
+    "2-21": { name: "春节", type: "holiday" },
+    "2-22": { name: "春节", type: "holiday" },
+    "2-23": { name: "春节", type: "holiday" },
+    "2-14": { name: "", type: "work" },
+    "2-24": { name: "", type: "work" },
+    "4-6": { name: "清明节", type: "holiday" },
+    "4-7": { name: "清明节", type: "holiday" },
+    "4-8": { name: "清明节", type: "holiday" },
+    "4-12": { name: "", type: "work" },
+    "5-1": { name: "劳动节", type: "holiday" },
+    "5-2": { name: "劳动节", type: "holiday" },
+    "5-3": { name: "劳动节", type: "holiday" },
+    "5-4": { name: "劳动节", type: "holiday" },
+    "5-5": { name: "劳动节", type: "holiday" },
+    "4-26": { name: "", type: "work" },
+    "5-9": { name: "", type: "work" },
+    "6-20": { name: "端午节", type: "holiday" },
+    "9-22": { name: "中秋节", type: "holiday" },
+    "10-1": { name: "国庆节", type: "holiday" },
+    "10-2": { name: "国庆节", type: "holiday" },
+    "10-3": { name: "国庆节", type: "holiday" },
+    "10-4": { name: "国庆节", type: "holiday" },
+    "10-5": { name: "国庆节", type: "holiday" },
+    "10-6": { name: "国庆节", type: "holiday" },
+    "10-7": { name: "国庆节", type: "holiday" },
+    "9-27": { name: "", type: "work" },
+    "10-10": { name: "", type: "work" },
+    // 补充特色节日
+    "5-4": { name: "青年节", type: "holiday" },
+    "5-10": { name: "母亲节", type: "holiday" }
+  }
+};
+
+// 获取日期的节假日/调休信息
+function getHolidayInfo(year, month, day) {
+  const key = `${month}-${day}`;
+  if (holidayData[year] && holidayData[year][key]) {
+    return holidayData[year][key];
+  }
+  return null;
+}
+
+// 初始化农历工具
+const lunar = new Lunar();
+
+// ========== 工具函数 ==========
+// 显示加载提示
+function showLoading(text = "处理中...") {
+  const loading = document.getElementById('loading');
+  loading.textContent = text;
+  loading.style.display = 'block';
+}
+
+// 隐藏加载提示
+function hideLoading() {
+  const loading = document.getElementById('loading');
+  loading.style.display = 'none';
+}
+
+// 格式化日期显示（补零）
+function formatDate(num) {
+  return num.toString().padStart(2, '0');
+}
+
+// ========== 原有功能逻辑优化 ==========
+// 初始化函数
+function init() {
+  generateTimeOptions();    // 生成时间选择器选项
+  new DateNavigator();      // 初始化日期导航器
+  renderAll();              // 渲染日历和表格
+  initSwipeGesture();       // 初始化滑动手势
+  // 绑定表单提交事件
+  document.getElementById('schedule-form').addEventListener('submit', saveSchedule);
+  // 点击遮罩关闭弹窗
+  document.getElementById('schedule-modal').addEventListener('click', (e) => {
+    if (e.target === document.getElementById('schedule-modal')) {
+      closeModal();
+    }
+  });
+  // 加载成功后隐藏同步状态
+  setTimeout(() => {
+    document.getElementById('syncStatus').style.display = 'none';
+  }, 1000);
+}
+
+// 日期导航组件
+class DateNavigator {
+  constructor() {
+    this.initElements();
+    this.initYearDropdown();
+    this.initMonthDropdown();
+    this.bindEvents();
+    this.updateYearDisplay();
+    this.updateMonthDisplay();
+    // 初始化时检查回到今日按钮的可见性
+    this.checkTodayButtonVisibility();
+  }
+
+  initElements() {
+    this.prevBtn = document.getElementById('prev-btn');
+    this.nextBtn = document.getElementById('next-btn');
+    this.todayBtn = document.getElementById('today-btn');
+    this.yearDisplay = document.getElementById('year-display');
+    this.yearDropdown = document.getElementById('year-dropdown');
+    this.monthDisplay = document.getElementById('month-display');
+    this.monthDropdown = document.getElementById('month-dropdown');
+  }
+
+  initYearDropdown() {
+    // 生成2020-2030年的选项
+    this.yearDropdown.innerHTML = '';
+    for (let year = 2020; year <= 2030; year++) {
+      const option = document.createElement('option');
+      option.value = year;
+      option.textContent = year;
+      if (year === currentYear) {
+        option.selected = true;
+      }
+      this.yearDropdown.appendChild(option);
+    }
+
+    // 年份选择事件
+    this.yearDropdown.addEventListener('change', (e) => {
+      currentYear = parseInt(e.target.value);
+      this.updateYearDisplay();
+      this.yearDropdown.classList.remove('show');
+      renderAll();
+    });
+  }
+
+  initMonthDropdown() {
+    // 生成1-12月的选项
+    this.monthDropdown.innerHTML = '';
+    for (let month = 1; month <= 12; month++) {
+      const option = document.createElement('option');
+      option.value = month - 1; // 存储0-11的索引
+      option.textContent = month;
+      if (month - 1 === currentMonth) {
+        option.selected = true;
+      }
+      this.monthDropdown.appendChild(option);
+    }
+
+    // 月份选择事件
+    this.monthDropdown.addEventListener('change', (e) => {
+      currentMonth = parseInt(e.target.value);
+      this.updateMonthDisplay();
+      this.monthDropdown.classList.remove('show');
+      this.updateMonthTabs();
+      renderAll();
+    });
+  }
+
+  updateYearDisplay() {
+    this.yearDisplay.textContent = currentYear;
+    // 更新下拉菜单的选中项
+    this.yearDropdown.value = currentYear;
+  }
+
+  updateMonthDisplay() {
+    this.monthDisplay.textContent = currentMonth + 1; // 显示1-12
+    // 更新下拉菜单的选中项
+    this.monthDropdown.value = currentMonth;
+    // 检查是否需要显示回到今日按钮
+    this.checkTodayButtonVisibility();
+  }
+
+  // 检查是否需要显示回到今日按钮
+  checkTodayButtonVisibility() {
+    const isToday = currentYear === now.getFullYear() && currentMonth === now.getMonth();
+    if (isToday) {
+      this.todayBtn.style.display = 'none';
+    } else {
+      this.todayBtn.style.display = 'flex';
+    }
+  }
+
+  bindEvents() {
+    // 导航按钮（切换月份）
+    this.prevBtn.onclick = this.prevMonth.bind(this);
+    this.nextBtn.onclick = this.nextMonth.bind(this);
+
+    // 回到今日
+    this.todayBtn.onclick = this.goToToday.bind(this);
+
+    // 年份显示点击事件
+    this.yearDisplay.onclick = (e) => {
+      e.stopPropagation();
+      this.yearDropdown.classList.toggle('show');
+      this.monthDropdown.classList.remove('show');
+    };
+
+    // 月份显示点击事件
+    this.monthDisplay.onclick = (e) => {
+      e.stopPropagation();
+      this.monthDropdown.classList.toggle('show');
+      this.yearDropdown.classList.remove('show');
+    };
+
+    // 年份下拉菜单变化事件
+    this.yearDropdown.addEventListener('change', (e) => {
+      currentYear = parseInt(e.target.value);
+      this.updateYearDisplay();
+      this.yearDropdown.classList.remove('show');
+      this.checkTodayButtonVisibility();
+      renderAll();
+    });
+
+    // 月份下拉菜单变化事件
+    this.monthDropdown.addEventListener('change', (e) => {
+      currentMonth = parseInt(e.target.value);
+      this.updateMonthDisplay();
+      this.monthDropdown.classList.remove('show');
+      this.updateMonthTabs();
+      renderAll();
+    });
+
+    // 点击其他地方关闭下拉菜单
+    document.addEventListener('click', () => {
+      this.yearDropdown.classList.remove('show');
+      this.monthDropdown.classList.remove('show');
+    });
+
+    // 键盘快捷键
+    document.addEventListener('keydown', this.handleKeyPress.bind(this));
+  }
+
+  goToToday() {
+    currentYear = now.getFullYear();
+    currentMonth = now.getMonth();
+    this.updateYearDisplay();
+    this.updateMonthDisplay();
+    this.updateMonthTabs();
+    renderAll();
+    // 隐藏回到今日按钮
+    this.todayBtn.style.display = 'none';
+  }
+
+  prevMonth() {
+    currentMonth--;
+    if (currentMonth < 0) {
+      currentMonth = 11;
+      currentYear--;
+      this.updateYearDisplay();
+    }
+    this.updateMonthDisplay();
+    this.updateMonthTabs();
+    renderAll();
+    // 检查回到今日按钮的可见性
+    this.checkTodayButtonVisibility();
+    // 重置日历的transform属性
+    setTimeout(() => {
+      const calendar = document.getElementById('calendar');
+      if (calendar) {
+        calendar.style.transform = 'translateX(0)';
+      }
+    }, 100);
+  }
+
+  nextMonth() {
+    currentMonth++;
+    if (currentMonth > 11) {
+      currentMonth = 0;
+      currentYear++;
+      this.updateYearDisplay();
+    }
+    this.updateMonthDisplay();
+    this.updateMonthTabs();
+    renderAll();
+    // 检查回到今日按钮的可见性
+    this.checkTodayButtonVisibility();
+    // 重置日历的transform属性
+    setTimeout(() => {
+      const calendar = document.getElementById('calendar');
+      if (calendar) {
+        calendar.style.transform = 'translateX(0)';
+      }
+    }, 100);
+  }
+
+  updateMonthTabs() {
+    // 已移除月份标签，无需更新
+    return;
+  }
+
+  handleKeyPress(e) {
+    // 左右箭头切换月份
+    if (e.key === 'ArrowLeft') {
+      this.prevMonth();
+    } else if (e.key === 'ArrowRight') {
+      this.nextMonth();
+    }
+  }
+}
+
+// 月份标签组件
+class MonthTabs {
+  constructor() {
+    this.initTabs();
+  }
+
+  initTabs() {
+    const wrap = document.getElementById('month-tabs');
+    wrap.innerHTML = '';
+    const months = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+    
+    for(let m = 0; m < 12; m++) {
+      const tab = document.createElement('div');
+      tab.className = `month-tab ${m === currentMonth ? 'active' : ''}`;
+      tab.textContent = months[m];
+      tab.onclick = () => {
+        currentMonth = m;
+        this.updateActiveTab(tab);
+        renderAll();
+      };
+      wrap.appendChild(tab);
+    }
+  }
+
+  updateActiveTab(activeTab) {
+    document.querySelectorAll('.month-tab').forEach(tab => {
+      tab.classList.remove('active');
+    });
+    activeTab.classList.add('active');
+  }
+}
+
+// 年份选择器逻辑（优化性能）
+function updateYearDisplay() {
+  // 由DateNavigator类管理
+}
+
+// 回到今日功能
+function goToToday() {
+  // 由DateNavigator类管理
+}
+
+function initYearSelector() {
+  // 由DateNavigator类管理
+}
+
+// 月份标签逻辑（优化性能）
+function initMonthTabs() {
+  // 已移除月份标签，无需初始化
+  return;
+}
+
+// 日历渲染（核心优化：今日高亮+周末标红+性能优化）
+function renderCalendar() {
+  showLoading("加载日历中...");
+  const cal = document.getElementById('calendar');
+  const fragment = document.createDocumentFragment();
+  
+  // 获取当月第一天是星期几、当月总天数
+  const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+  const totalDays = new Date(currentYear, currentMonth + 1, 0).getDate();
+  
+  // 填充上月空日期
+  for (let i = 0; i < firstDay; i++) {
+    const emptyDiv = document.createElement('div');
+    emptyDiv.className = 'calendar-day empty';
+    fragment.appendChild(emptyDiv);
+  }
+  
+  // 填充当月日期
+  for (let day = 1; day <= totalDays; day++) {
+    const dateKey = `${currentYear}-${formatDate(currentMonth + 1)}-${formatDate(day)}`;
+    const dayDiv = document.createElement('div');
+    dayDiv.className = 'calendar-day';
+    
+    // 判断是否为今日
+    if (dateKey === today) {
+      dayDiv.classList.add('today');
+    }
+    
+    // 判断是否为周末
+    const dayOfWeek = new Date(currentYear, currentMonth, day).getDay();
+    if (dayOfWeek === 0 || dayOfWeek === 6) {
+      dayDiv.classList.add('weekend');
+    }
+    
+    // 获取农历信息
+    const lunarDate = lunar.getLunarDate(currentYear, currentMonth, day);
+    // 获取节气
+    const solarTerm = lunar.getSolarTerm(currentYear, currentMonth, day);
+    // 获取节假日/调休
+    const holidayInfo = getHolidayInfo(currentYear, currentMonth + 1, day);
+    
+    // 添加节假日/调休样式
+    if (holidayInfo) {
+      if (holidayInfo.type === 'holiday') {
+        dayDiv.classList.add('holiday');
+        // 添加休字角标
+        const holidayTag = document.createElement('div');
+        holidayTag.className = 'corner-tag holiday';
+        holidayTag.textContent = '休';
+        dayDiv.appendChild(holidayTag);
+      } else if (holidayInfo.type === 'work') {
+        dayDiv.classList.add('work-day');
+        // 添加班字角标
+        const workTag = document.createElement('div');
+        workTag.className = 'corner-tag work';
+        workTag.textContent = '班';
+        dayDiv.appendChild(workTag);
+      }
+    }
+    
+    // 构建日期内容（核心：节假日与农历共用一个位置）
+    let dayContentHtml = `
+      <div class="day-content">
+        <div class="day-number">${day}</div>
+    `;
+    
+    // 第一步：优先显示节假日名称
+    if (holidayInfo && holidayInfo.type === 'holiday' && holidayInfo.name) {
+      dayContentHtml += `<div class="lunar-holiday-text holiday">${holidayInfo.name}</div>`;
+    } 
+    // 第二步：无节假日时显示农历日期
+    else {
+      // 简化农历显示（如 初一→一、廿三→廿三）
+      const simpleLunar = lunarDate.lunarDayCN.replace('初', '').replace('廿', '廿').replace('三十', '三十');
+      dayContentHtml += `<div class="lunar-holiday-text lunar">${simpleLunar}</div>`;
+    }
+    
+    // 第三步：显示节气（单独一行，不占用农历/节假日位置）
+    if (solarTerm) {
+      dayContentHtml += `<div class="solar-term">${solarTerm}</div>`;
+    }
+    
+    dayContentHtml += `</div>`;
+    
+    // 档期标签容器（绝对定位，不影响布局）
+    dayContentHtml += `<div class="tag-container"></div>`;
+    
+    dayDiv.innerHTML += dayContentHtml;
+    
+    // 渲染档期标签（放入绝对定位容器）
+    const tagContainer = dayDiv.querySelector('.tag-container');
+    if (schedules[dateKey] && schedules[dateKey].length > 0) {
+      schedules[dateKey].forEach((item, index) => {
+        const tag = document.createElement('div');
+        tag.className = `tag ${typeClass[item.type]}`;
+        tag.textContent = item.type;
+        // 标签点击编辑档期
+        tag.onclick = (e) => {
+          e.stopPropagation();
+          openEditModal(dateKey, index);
+        };
+        tagContainer.appendChild(tag);
+      });
+    }
+    
+    // 日期格子点击新增档期
+    dayDiv.onclick = () => openAddModal(dateKey);
+    fragment.appendChild(dayDiv);
+  }
+  
+  // 一次性添加所有元素，减少重排
+  cal.innerHTML = '';
+  cal.appendChild(fragment);
+  
+  hideLoading();
+}
+
+// 档期表格渲染（优化空数据提示+视觉）
+function renderTable() {
+  const tableBody = document.getElementById('schedule-table-body');
+  const fragment = document.createDocumentFragment();
+  
+  // 筛选当前年月的档期
+  const prefix = `${currentYear}-${formatDate(currentMonth + 1)}-`;
+  const currentMonthSchedules = Object.entries(schedules)
+    .filter(([dateKey]) => dateKey.startsWith(prefix))
+    .sort(([a], [b]) => new Date(a) - new Date(b));
+  
+  // 无数据提示
+  if (currentMonthSchedules.length === 0) {
+    const emptyRow = document.createElement('tr');
+    emptyRow.innerHTML = `<td colspan="7" class="empty-table">暂无档期记录</td>`;
+    fragment.appendChild(emptyRow);
+  } else {
+    // 渲染表格数据
+    currentMonthSchedules.forEach(([date, items]) => {
+      items.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${date}</td>
+          <td>${item.time}</td>
+          <td>${item.client || '-'}</td>
+          <td><span class="tag ${typeClass[item.type]}">${item.type}</span></td>
+          <td>${item.location || '-'}</td>
+          <td>${item.status === 'free' ? '空档' : '定档'}</td>
+          <td>${item.note || '-'}</td>
+        `;
+        fragment.appendChild(tr);
+      });
+    });
+  }
+  
+  // 一次性添加所有元素，减少重排
+  tableBody.innerHTML = '';
+  tableBody.appendChild(fragment);
+}
+
+// 时间选择器生成（优化默认值）
+function generateTimeOptions() {
+  const startSelect = document.getElementById('start-time');
+  const endSelect = document.getElementById('end-time');
+  let options = '';
+  
+  // 生成00:00-23:30的时间选项
+  for (let hour = 0; hour < 24; hour++) {
+    for (let minute of [0, 30]) {
+      const timeStr = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
+      options += `<option value="${timeStr}">${timeStr}</option>`;
+    }
+  }
+  
+  startSelect.innerHTML = options;
+  endSelect.innerHTML = options;
+  // 默认时间（优化为更常用的9:00-18:00）
+  startSelect.value = '09:00';
+  endSelect.value = '18:00';
+}
+
+// 时间冲突检测（优化逻辑）
+function timeToMinutes(timeStr) {
+  const [hours, minutes] = timeStr.split(':').map(Number);
+  return hours * 60 + minutes;
+}
+
+function isTimeConflict(date, newStartTime, newEndTime, editIndex) {
+  if (!schedules[date]) return false;
+  
+  const newStartMinutes = timeToMinutes(newStartTime);
+  const newEndMinutes = timeToMinutes(newEndTime);
+  
+  for (let i = 0; i < schedules[date].length; i++) {
+    if (i === editIndex) continue; // 编辑时跳过自身
+    
+    const [existStart, existEnd] = schedules[date][i].time.split('-');
+    const existStartMinutes = timeToMinutes(existStart);
+    const existEndMinutes = timeToMinutes(existEnd);
+    
+    // 冲突判定逻辑（更严谨）
+    const isConflict = newStartMinutes < existEndMinutes && newEndMinutes > existStartMinutes;
+    
+    if (isConflict) return true;
+  }
+  
+  return false;
+}
+
+// 弹窗操作逻辑（优化交互）
+// 新增档期弹窗
+function openAddModal(date) {
+  document.getElementById('schedule-date').value = date;
+  document.getElementById('edit-index').value = '-1';
+  document.getElementById('modal-title').textContent = `${date} 新增档期`;
+  document.getElementById('schedule-form').reset();
+  document.getElementById('start-time').value = '09:00';
+  document.getElementById('end-time').value = '18:00';
+  
+  renderExistingSchedules(date);
+  document.getElementById('schedule-modal').style.display = 'flex';
+  // 自动聚焦到客户姓名输入框
+  setTimeout(() => {
+    document.getElementById('client-name').focus();
+  }, 200);
+}
+
+// 编辑档期弹窗
+function openEditModal(date, index) {
+  const item = schedules[date][index];
+  
+  document.getElementById('schedule-date').value = date;
+  document.getElementById('edit-index').value = index;
+  document.getElementById('modal-title').textContent = `${date} 编辑档期`;
+  
+  // 填充表单数据
+  document.getElementById('client-name').value = item.client || '';
+  document.getElementById('shoot-type').value = item.type || '婚礼';
+  const [start, end] = item.time.split('-');
+  document.getElementById('start-time').value = start;
+  document.getElementById('end-time').value = end;
+  document.getElementById('shoot-location').value = item.location || '';
+  document.getElementById('schedule-status').value = item.status || 'free';
+  document.getElementById('schedule-note').value = item.note || '';
+  
+  renderExistingSchedules(date);
+  document.getElementById('schedule-modal').style.display = 'flex';
+  // 自动聚焦到客户姓名输入框
+  setTimeout(() => {
+    document.getElementById('client-name').focus();
+  }, 200);
+}
+
+// 渲染已有档期（弹窗内）
+function renderExistingSchedules(date) {
+  const container = document.getElementById('existing-schedules');
+  container.innerHTML = '';
+  
+  if (schedules[date] && schedules[date].length > 0) {
+    container.innerHTML = '<h4>已有档期：</h4>';
+    schedules[date].forEach((item, index) => {
+      const scheduleItem = document.createElement('div');
+      scheduleItem.className = 'schedule-item';
+      scheduleItem.innerHTML = `
+        <div class="schedule-info">${item.time} ${item.client || '未知'}(${item.type})</div>
+        <button class="btn-delete" onclick="deleteSchedule('${date}', ${index})">删除</button>
+      `;
+      container.appendChild(scheduleItem);
+    });
+  } else {
+    container.innerHTML = '<h4>暂无档期</h4>';
+  }
+}
+
+// 关闭弹窗
+function closeModal() {
+  document.getElementById('schedule-modal').style.display = 'none';
+}
+
+// 档期操作（增删改）- 优化体验
+// 删除档期
+function deleteSchedule(date, index) {
+  if (!confirm('确定要删除这个档期吗？此操作不可恢复！')) return;
+  
+  showLoading("删除中...");
+  schedules[date].splice(index, 1);
+  // 无档期时删除日期键，减少冗余
+  if (schedules[date].length === 0) {
+    delete schedules[date];
+  }
+  
+  saveLocal();
+  renderAll();
+  closeModal();
+  hideLoading();
+  // 提示删除成功
+  setTimeout(() => {
+    alert('档期删除成功！');
+  }, 300);
+}
+
+// 验证表单数据
+function validateScheduleForm(client, status, startTime, endTime, date, editIndex) {
+  if (status === 'booked' && !client) {
+    alert('定档状态必须填写客户姓名！');
+    document.getElementById('client-name').focus();
+    return false;
+  }
+  if (startTime >= endTime) {
+    alert('结束时间必须晚于开始时间！');
+    document.getElementById('end-time').focus();
+    return false;
+  }
+  if (isTimeConflict(date, startTime, endTime, editIndex)) {
+    alert('该时间段已有档期，请勿重复添加！');
+    return false;
+  }
+  return true;
+}
+
+// 保存档期（优化验证+反馈）
+function saveSchedule(e) {
+  e.preventDefault(); // 阻止表单默认提交
+  
+  const date = document.getElementById('schedule-date').value;
+  const editIndex = parseInt(document.getElementById('edit-index').value);
+  const client = document.getElementById('client-name').value.trim();
+  const type = document.getElementById('shoot-type').value;
+  const startTime = document.getElementById('start-time').value;
+  const endTime = document.getElementById('end-time').value;
+  const location = document.getElementById('shoot-location').value.trim();
+  const status = document.getElementById('schedule-status').value;
+  const note = document.getElementById('schedule-note').value.trim();
+  
+  // 表单验证
+  if (!validateScheduleForm(client, status, startTime, endTime, date, editIndex)) {
+    return;
+  }
+  
+  // 构造档期数据
+  const scheduleItem = {
+    client,
+    type,
+    time: `${startTime}-${endTime}`,
+    location,
+    status,
+    note
+  };
+  
+  showLoading("保存中...");
+  
+  // 初始化日期数组
+  if (!schedules[date]) {
+    schedules[date] = [];
+  }
+  
+  // 新增/编辑档期
+  if (editIndex === -1) {
+    schedules[date].push(scheduleItem);
+  } else {
+    schedules[date][editIndex] = scheduleItem;
+  }
+  
+  // 按开始时间排序
+  schedules[date].sort((a, b) => {
+    return a.time.split('-')[0].localeCompare(b.time.split('-')[0]);
+  });
+  
+  // 保存并刷新
+  saveLocal();
+  renderAll();
+  closeModal();
+  hideLoading();
+  
+  // 提示保存成功
+  const actionText = editIndex === -1 ? '添加' : '编辑';
+  setTimeout(() => {
+    showNotification(`档期${actionText}成功！`);
+  }, 300);
+}
+
+// 数据存储逻辑（优化稳定性）
+// 保存到本地存储
+function saveLocal() {
+  try {
+    localStorage.setItem('schedules', JSON.stringify(schedules));
+    // 隐藏同步状态
+    document.getElementById('syncStatus').style.display = 'none';
+  } catch (e) {
+    alert('数据保存失败，请检查本地存储是否已满！');
+    console.error('保存失败:', e);
+  }
+}
+
+// 导出备份（优化文件名+提示）
+function exportData() {
+  showLoading("导出中...");
+  try {
+    const data = JSON.stringify(schedules, null, 2);
+    const blob = new Blob([data], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    // 优化文件名：包含当前日期
+    const exportDate = new Date().toISOString().split('T')[0];
+    a.download = `摄影师档期备份_${exportDate}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    hideLoading();
+    alert('导出成功！文件已保存到下载文件夹');
+  } catch (e) {
+    hideLoading();
+    alert('导出失败：' + e.message);
+    console.error('导出失败:', e);
+  }
+}
+
+// 导入恢复（优化提示+错误处理）
+function importData() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json';
+  input.onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    
+    showLoading("导入中...");
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const importedData = JSON.parse(ev.target.result);
+        // 验证导入数据格式
+        if (typeof importedData !== 'object' || importedData === null) {
+          throw new Error('导入文件格式不正确');
+        }
+        
+        // 增强验证：检查数据结构
+        for (const dateKey in importedData) {
+          const schedulesList = importedData[dateKey];
+          if (!Array.isArray(schedulesList)) {
+            throw new Error(`日期 ${dateKey} 的档期数据格式错误`);
+          }
+          schedulesList.forEach((item, index) => {
+            if (typeof item !== 'object' || item === null) {
+              throw new Error(`日期 ${dateKey} 的第 ${index + 1} 个档期格式错误`);
+            }
+            // 检查必要字段
+            if (!item.type || !item.time) {
+              throw new Error(`日期 ${dateKey} 的第 ${index + 1} 个档期缺少必要字段`);
+            }
+            // 检查时间格式
+            if (!item.time.includes('-')) {
+              throw new Error(`日期 ${dateKey} 的第 ${index + 1} 个档期时间格式错误`);
+            }
+          });
+        }
+        
+        if (confirm('导入将覆盖现有所有档期数据，确定继续吗？')) {
+          schedules = importedData;
+          saveLocal();
+          renderAll();
+          hideLoading();
+          showNotification('导入成功！已更新所有档期数据');
+        } else {
+          hideLoading();
+        }
+      } catch (err) {
+        hideLoading();
+        alert('文件格式错误，请选择正确的备份JSON文件！\n错误详情：' + err.message);
+        console.error('导入失败:', err);
+      }
+    };
+    reader.onerror = () => {
+      hideLoading();
+      alert('文件读取失败，请重试！');
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+// 辅助函数
+// 防抖函数
+function debounce(func, wait) {
+  let timeout;
+  return function() {
+    clearTimeout(timeout);
+    timeout = setTimeout(() => func.apply(this, arguments), wait);
+  };
+}
+
+// 渲染所有内容（日历+表格）
+function renderAll() {
+  renderCalendar();
+  renderTable();
+}
+
+// 页面加载完成后初始化
+window.addEventListener('load', init);
+
+// 窗口大小变化时重新渲染（适配旋转）- 添加防抖处理
+const debouncedRenderAll = debounce(renderAll, 200);
+window.addEventListener('resize', debouncedRenderAll);
+
+// 左右滑动切换日期功能
+function initSwipeGesture() {
+  const calendar = document.getElementById('calendar');
+  let startX = 0;
+  let currentX = 0;
+  let isSwiping = false;
+  
+  // 防止滑动时页面滚动
+  calendar.addEventListener('touchstart', (e) => {
+    // 重置状态
+    isSwiping = true;
+    startX = e.touches[0].clientX;
+    currentX = startX;
+    
+    // 移除过渡效果，以便实时跟随手指
+    calendar.style.transition = 'none';
+  }, { passive: false });
+  
+  calendar.addEventListener('touchmove', (e) => {
+    if (!isSwiping) return;
+    
+    currentX = e.touches[0].clientX;
+    const diffX = startX - currentX;
+    
+    // 阻止页面滚动，确保整个日历都能跟随手指移动
+    e.preventDefault();
+    
+    // 实时跟随手指移动，1:1的位移比例
+    const translateValue = -diffX;
+    calendar.style.transform = `translateX(${translateValue}px)`;
+  }, { passive: false });
+  
+  calendar.addEventListener('touchend', () => {
+    if (!isSwiping) {
+      isSwiping = false;
+      return;
+    }
+    
+    // 恢复过渡效果
+    calendar.style.transition = 'transform 0.3s ease';
+    
+    const diffX = startX - currentX;
+    const swipeThreshold = 100; // 滑动阈值，需要更大的滑动距离来触发切换
+    
+    if (Math.abs(diffX) > swipeThreshold) {
+      // 执行月份切换
+      const dateNavigator = getDateNavigator();
+      if (diffX > 0) {
+        // 向左滑动，切换到下个月
+        dateNavigator.nextMonth();
+      } else {
+        // 向右滑动，切换到上个月
+        dateNavigator.prevMonth();
+      }
+    } else {
+      // 滑动距离不足，回弹到原位
+      calendar.style.transform = 'translateX(0)';
+    }
+    
+    isSwiping = false;
+  });
+}
+
+// 优化DateNavigator类，避免重复创建实例
+let dateNavigatorInstance = null;
+function getDateNavigator() {
+  if (!dateNavigatorInstance) {
+    dateNavigatorInstance = new DateNavigator();
+  }
+  return dateNavigatorInstance;
+}
+
+// 显示通知
+function showNotification(message, duration = 3000) {
+  const notification = document.getElementById('notification');
+  notification.textContent = message;
+  notification.style.display = 'block';
+  
+  setTimeout(() => {
+    notification.style.display = 'none';
+  }, duration);
+}
+
+// 监听存储变化（多标签同步）
+window.addEventListener('storage', (e) => {
+  if (e.key === 'schedules') {
+    schedules = JSON.parse(e.newValue) || {};
+    renderAll();
+    showNotification('检测到档期数据已更新，已自动同步！');
+  }
+});
+</script>
+</body>
+</html>
